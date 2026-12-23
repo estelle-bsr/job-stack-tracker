@@ -3,7 +3,7 @@
  * then opens the tracker with the offer in the URL (nothing is sent anywhere else).
  */
 
-const DEFAULT_TRACKER_URL = 'http://localhost:5173/'
+const DEFAULT_TRACKER_URL = 'https://estelle-bsr.github.io/job-stack-tracker/'
 /** Details found in the ad, with the French label shown in the popup. */
 const DETAIL_LABELS = {
   address: 'adresse',

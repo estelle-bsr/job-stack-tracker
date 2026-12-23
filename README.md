@@ -18,7 +18,7 @@ npm install
 npm run dev        # http://localhost:5173  — ajouter /?demo pour des données d'exemple
 ```
 
-En ligne : publication automatique sur GitHub Pages à chaque push sur `main`
+**En ligne : https://estelle-bsr.github.io/job-stack-tracker/** — publication automatique sur GitHub Pages à chaque push sur `main`
 (mise en place : [documentation technique](docs/TECHNIQUE.md#publier-sur-github-pages)).
 
 ## Documentation

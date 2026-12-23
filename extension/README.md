@@ -24,7 +24,7 @@ Après une modification du code : bouton ↻ sur la carte de l'extension dans `c
 - « Vérifier dans le tracker avant d'enregistrer » ouvre le formulaire pré-rempli au lieu d'enregistrer directement.
 - Si l'offre existe déjà (même lien, ou même entreprise et même poste), le tracker ouvre la fiche existante
   et la complète au lieu de créer un doublon.
-- **Réglages** : adresse du tracker — mets l'adresse GitHub Pages (`https://<compte>.github.io/<dépôt>/`) pour la version en ligne (par défaut `http://localhost:5173/`, doit commencer par `http://` ou `https://`).
+- **Réglages** : adresse du tracker, par défaut la version en ligne `https://estelle-bsr.github.io/job-stack-tracker/`. Pour la version locale, mets `http://localhost:5173/`. L'adresse doit commencer par `http://` ou `https://`.
   Chaque adresse a ses propres données : `localhost:5173` et le site en ligne ne partagent pas les candidatures.
 
 ## Fonctionnement

@@ -5,7 +5,7 @@ et à préparer une lettre et un CV adaptés à chaque offre.
 
 ## 1. Ouvrir l'application
 
-- **En ligne** : ouvre l'adresse du site (`https://<compte>.github.io/<dépôt>/`). Rien à installer.
+- **En ligne** : ouvre https://estelle-bsr.github.io/job-stack-tracker/. Rien à installer.
 - **Sur ton ordinateur** : demande à la personne qui l'a installée, ou suis le *Démarrage rapide* du [README](../README.md),
   puis ouvre http://localhost:5173 dans ton navigateur.
 

@@ -129,7 +129,7 @@ et retire les paramètres de l'URL.
 
 La publication est automatique : `.github/workflows/deploy.yml` lance le lint, les tests et le build à chaque push
 sur `main`, puis publie `app/dist`. Le build utilise des chemins relatifs (`base: './'`) et fonctionne donc dans le
-sous-dossier `https://<compte>.github.io/<dépôt>/`.
+sous-dossier `https://<compte>.github.io/<dépôt>/` (ici : https://estelle-bsr.github.io/job-stack-tracker/).
 
 Mise en place, une seule fois :
 
