@@ -1,0 +1,29 @@
+/*
+ * Printed CV or cover letter: one A4 page, rendered alone in a hidden iframe.
+ * `@page { margin: 0 }` removes the browser's headers and footers (date, title, URL).
+ */
+
+/* ---------- Page ---------- */
+@page { size: A4; margin: 0; }
+:root, html, body { margin: 0; padding: 0; background: #ffffff; color-scheme: light; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.a4-page { width: 210mm; height: 297mm; box-sizing: border-box; overflow: hidden; background: #ffffff; }
+.a4-page.cv { padding: 12mm 14mm; }
+.a4-page.letter { padding: 22mm 22mm 20mm; }
+
+/* Scaled down by script when the content is taller than the page. */
+.fit-to-page {
+  --fit-scale: 1;
+  width: calc(100% / var(--fit-scale));
+  transform: scale(var(--fit-scale));
+  transform-origin: top left;
+}
+
+/* ---------- Documents ---------- */
+.cv-sheet { max-width: none; margin: 0; padding: 0; box-shadow: none; animation: none; }
+
+.letter-sheet {
+  font-family: var(--font-body); font-size: 11pt; line-height: 1.55; color: #1a1a1a;
+  white-space: pre-wrap; overflow-wrap: break-word;
+}

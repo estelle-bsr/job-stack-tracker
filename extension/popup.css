@@ -1,0 +1,111 @@
+/*
+ * Extension popup stylesheet.
+ * Visual identity "Midnight Raspberry & Gold" v2.0 (same tokens as the tracker).
+ */
+
+/* ========== Fonts ========== */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/Inter-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Outfit';
+  src: url('fonts/Outfit-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ========== Design tokens ========== */
+
+/* Light theme. */
+:root {
+  --bg: #fafafa;
+  --surface-2: #f4f1f2;
+  --border: #e8e8e8;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --accent: #d1345b;
+  --accent-strong: #d1345b;
+  --accent-soft: #fbe6ec;
+  --on-accent: #fafafa;
+  --gold-line: #f3e5ab;
+  --warn: #b45309;
+  --ok: #047857;
+  --radius-field: 10px;
+  --radius-pill: 50px;
+  --font-title: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  color-scheme: light dark;
+  font: 13px/1.45 var(--font-body);
+}
+
+/* Dark theme. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --surface-2: #222222;
+    --border: #2a2a2a;
+    --text: #efefef;
+    --muted: #9a9a9a;
+    --accent: #e8648a;
+    --accent-strong: #862b59;
+    --accent-soft: #3a1a2a;
+    --gold-line: #5a5030;
+    --warn: #f5a524;
+    --ok: #34d399;
+  }
+}
+
+/* ========== Layout ========== */
+
+* { box-sizing: border-box; }
+body { margin: 0; width: 360px; padding: 14px; background: var(--bg); color: var(--text); }
+
+header {
+  display: flex; gap: 10px; align-items: center;
+  margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--gold-line);
+}
+.logo { display: block; width: 32px; height: 32px; border-radius: 9px; flex: none; }
+h1 { font-family: var(--font-title); font-weight: 700; font-size: 16px; margin: 0; }
+
+/* Detection status under the title. */
+.detect { margin: 0; color: var(--muted); font-size: 12px; }
+.detect.ok { color: var(--ok); }
+.detect.warn { color: var(--warn); }
+
+/* ========== Form ========== */
+
+form { display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-weight: 500; font-size: 12px; }
+
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-field); padding: 6px 10px; outline: none; width: 100%;
+}
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input:invalid:not(:placeholder-shown), input:required:invalid { border-color: color-mix(in srgb, var(--warn) 60%, var(--border)); }
+
+.check { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
+.check input { width: auto; }
+
+/* ========== Buttons ========== */
+
+button.primary {
+  margin-top: 4px; padding: 9px; border: 0; border-radius: var(--radius-pill);
+  background: var(--accent-strong); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer;
+}
+button.primary:hover { filter: brightness(1.08); }
+
+/* ========== Settings ========== */
+
+details { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; color: var(--muted); }
+summary { cursor: pointer; font-size: 12px; margin-bottom: 6px; }
+.hint { margin: 6px 0 0; font-size: 12px; }
+kbd { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 11px; }
