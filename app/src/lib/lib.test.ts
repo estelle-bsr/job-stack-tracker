@@ -5,10 +5,24 @@ import { daysBetween } from './dates'
 import { fromCSV, fromJSON, parseCSV, toCSV, toJSON } from './io'
 import { followUpInfo } from './reminders'
 import { computeStats } from './stats'
+import { demoApplications, isDemo } from './demo'
 
 const dateAt = (isoDay: string) => new Date(`${isoDay}T10:00:00`)
 const makeApplication = (overrides: Partial<ReturnType<typeof emptyDraft>>, date = '2026-11-01') =>
   createApplication({ ...emptyDraft(), company: 'Acme', position: 'Dev', ...overrides }, dateAt(date))
+
+describe('demo', () => {
+  it('marks every sample so that only samples are removed', () => {
+    const samples = demoApplications()
+    const real = makeApplication({ notes: 'Exemple de démonstration : entreprise fictive.' })
+    expect(samples.length).toBeGreaterThan(0)
+    expect(samples.every(isDemo)).toBe(true)
+    expect([...samples, real].filter((application) => !isDemo(application))).toEqual([real])
+    const earlierSample = { ...samples[0], id: 'sans-prefixe' }
+    expect(isDemo(earlierSample)).toBe(true)
+    expect(isDemo({ ...earlierSample, notes: 'Ma vraie note' })).toBe(false)
+  })
+})
 
 describe('dates', () => {
   it('counts days', () => {

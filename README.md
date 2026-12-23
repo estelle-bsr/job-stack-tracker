@@ -2,7 +2,7 @@
 
 [![Vérifications](https://github.com/estelle-bsr/job-stack-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/estelle-bsr/job-stack-tracker/actions/workflows/ci.yml)
 
-**▶ Démo en ligne : [estelle-bsr.github.io/job-stack-tracker](https://estelle-bsr.github.io/job-stack-tracker/?demo)** (des candidatures d'exemple se chargent automatiquement)
+**▶ [Utiliser le tracker](https://estelle-bsr.github.io/job-stack-tracker/)** · **[Voir la démo](https://estelle-bsr.github.io/job-stack-tracker/?demo)** (des candidatures d'exemple se chargent ; un bouton les efface ensuite pour commencer)
 
 **Tableau de bord pour suivre ses candidatures** (stage, alternance, CDI…). Chaque candidature avance dans un Kanban, les relances sont signalées au bon moment, les offres se comparent côte à côte et se situent sur une carte avec le temps de trajet. Un assistant IA gratuit adapte la lettre de motivation et le CV à chaque annonce, et une extension Chrome enregistre une offre en un clic.
 
@@ -54,7 +54,7 @@ npm install     # installe les bibliothèques listées dans package.json
 npm run dev     # lance l'application sur http://localhost:5173
 ```
 
-Ajoutez `/?demo` à l'adresse pour charger des candidatures d'exemple (si le tracker est vide).
+Ajoutez `/?demo` à l'adresse pour charger des candidatures d'exemple (si le tracker est vide) ; le bouton « Effacer les exemples et commencer » les retire sans toucher aux vraies candidatures.
 
 ### Commandes disponibles
 

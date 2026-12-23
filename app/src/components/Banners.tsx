@@ -72,6 +72,30 @@ export function BackupBanner(props: { backup: Backup; count: number; onOpenPanel
 }
 
 /**
+ * Shown while sample applications are in the tracker: one click removes them, and only them.
+ * @param props - Number of samples and action.
+ * @param props.count - Sample applications in the tracker.
+ * @param props.onClear - Removes the samples.
+ * @returns The banner, or nothing.
+ */
+export function DemoBanner({ count, onClear }: { count: number; onClear: () => void }) {
+  if (!count) return null
+  return (
+    <div className="banner demo-banner" role="status">
+      <span>
+        👀 Vous regardez {count} candidature(s) d'exemple (entreprises fictives). Vos propres candidatures ne sont
+        jamais effacées par ce bouton.
+      </span>
+      <span className="banner-actions">
+        <button className="btn tiny primary" onClick={onClear}>
+          Effacer les exemples et commencer
+        </button>
+      </span>
+    </div>
+  )
+}
+
+/**
  * Says how many applications need a follow-up; a click shows them.
  * @param props - Number of applications, delay and action.
  * @param props.count - Applications to follow up.

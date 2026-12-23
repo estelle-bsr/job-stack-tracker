@@ -4,7 +4,7 @@ Ce guide s'adresse à la personne qui suit ses candidatures. Aucune connaissance
 
 ## 1. Ouvrir le tracker
 
-Ouvrez **[estelle-bsr.github.io/job-stack-tracker](https://estelle-bsr.github.io/job-stack-tracker/)**. Pour découvrir l'outil avec des exemples, ajoutez `?demo` à la fin de l'adresse : des candidatures fictives se chargent si le tracker est vide.
+Ouvrez **[estelle-bsr.github.io/job-stack-tracker](https://estelle-bsr.github.io/job-stack-tracker/)**. Pour découvrir l'outil avec des exemples, ajoutez `?demo` à la fin de l'adresse : des candidatures fictives se chargent si le tracker est vide. Un bandeau rappelle qu'il s'agit d'exemples : **« Effacer les exemples et commencer »** les supprime d'un coup, sans toucher à vos propres candidatures.
 
 > 💾 Vos candidatures sont enregistrées **dans ce navigateur, sur cet ordinateur**. Elles ne vous suivent pas sur un autre appareil et disparaissent si vous effacez les données du site. Lisez la partie [6. Ne pas perdre ses données](#6-ne-pas-perdre-ses-données).
 

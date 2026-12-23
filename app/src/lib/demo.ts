@@ -7,6 +7,24 @@ const UNSENT_CREATED_DAYS_AGO = 2
 
 /** Note shown on every demo application: the companies and people are invented. */
 const DEMO_NOTE = 'Exemple de démonstration : entreprise fictive.'
+/** Start of the id of every sample application, so that they can be removed without touching real ones. */
+const DEMO_ID_PREFIX = 'demo-'
+
+/**
+ * @param application - Any application.
+ * @returns True if it is a sample loaded by the demo.
+ */
+export const isDemo = (application: Application): boolean =>
+  application.id.startsWith(DEMO_ID_PREFIX) || isEarlierSample(application)
+
+/**
+ * Samples loaded before ids were prefixed: a fictitious company and the untouched sample note.
+ * @param application - Any application.
+ * @returns True if it matches a sample company and still has the sample note.
+ */
+function isEarlierSample(application: Application): boolean {
+  return application.notes === DEMO_NOTE && DEMO_SEEDS.some((seed) => seed.draft.company === application.company)
+}
 
 interface DemoSeed {
   /** Offer details; empty fields keep their default value. */
@@ -255,6 +273,6 @@ export function demoApplications(): Application[] {
     let application = createApplication(draft, daysAgo(sentDaysAgo ?? UNSENT_CREATED_DAYS_AGO))
     for (const [status, changedDaysAgo] of statusPath)
       application = withStatus(application, status, daysAgo(changedDaysAgo))
-    return { ...application, coverLetter, tailoredCv }
+    return { ...application, id: `${DEMO_ID_PREFIX}${application.id}`, coverLetter, tailoredCv }
   })
 }

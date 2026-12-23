@@ -8,6 +8,7 @@ import {
   updateApplication,
   withStatus,
 } from './applications'
+import { isDemo } from './demo'
 import { localRepository, type ApplicationRepository } from './storage'
 import type { Application, ApplicationDraft, Geo, Status } from './types'
 
@@ -38,6 +39,7 @@ function buildActions(setApplications: SetApplications) {
     saveGeo: (id: string, geo: Geo | null) => updateOne(id, (application) => setGeo(application, geo)),
     saveDescription: (id: string, text: string) => updateOne(id, (application) => setDescription(application, text)),
     remove: (id: string) => setApplications((list) => list.filter((application) => application.id !== id)),
+    removeDemo: () => setApplications((list) => list.filter((application) => !isDemo(application))),
     importMany: (incoming: Application[]) =>
       setApplications((list) => {
         const byId = new Map(list.map((application) => [application.id, application]))

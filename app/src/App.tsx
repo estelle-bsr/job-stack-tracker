@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApplicationForm } from './components/ApplicationForm'
-import { BackupBanner, FollowUpBanner } from './components/Banners'
+import { BackupBanner, DemoBanner, FollowUpBanner } from './components/Banners'
 import { BackupPanel } from './components/BackupPanel'
 import { MainView } from './components/MainView'
 import { Toolbar } from './components/Toolbar'
 import { TopBar } from './components/TopBar'
 import { emptyDraft } from './lib/applications'
 import { today } from './lib/dates'
+import { isDemo } from './lib/demo'
 import { download, importFile, toCSV } from './lib/io'
 import { loadSettings, saveSettings } from './lib/storage'
 import type { Application, ApplicationDraft } from './lib/types'
@@ -236,6 +237,7 @@ function AppBanners({ app }: { app: AppState }) {
   const { backup, store, filters, settings } = app
   return (
     <>
+      <DemoBanner count={store.apps.filter(isDemo).length} onClear={store.removeDemo} />
       <BackupBanner backup={backup} count={store.apps.length} onOpenPanel={() => app.setShowBackup(true)} />
       {filters.dueCount > 0 && filters.filter !== 'due' && (
         <FollowUpBanner

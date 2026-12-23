@@ -18,6 +18,7 @@ import {
   type PersistStatus,
 } from './backup'
 import { today } from './dates'
+import { isDemo } from './demo'
 import { download, toJSON } from './io'
 import type { Application } from './types'
 
@@ -259,7 +260,10 @@ export function useBackup(applications: Application[], loaded: boolean) {
     auto,
     autoError,
     autoSupported: autoFileSupported(),
-    reminder: loaded && auto !== 'active' && needsReminder(state, applications.length),
+    reminder:
+      loaded &&
+      auto !== 'active' &&
+      needsReminder(state, applications.filter((application) => !isDemo(application)).length),
     downloadBackup,
     enableAuto,
     resumeAuto,
