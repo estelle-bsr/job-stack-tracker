@@ -5,9 +5,11 @@ Règles que chaque modification doit respecter. La plupart sont vérifiées auto
 ## Avant de commencer
 
 - Lire [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) et [docs/CHARTE-GRAPHIQUE.md](docs/CHARTE-GRAPHIQUE.md).
-- Le projet n'est pas sous licence libre ([LICENSE](LICENSE), tous droits réservés) : toute contribution suppose l'accord écrit d'Estelle BOISSERIE et lui est cédée aux mêmes conditions.
+- Le projet est sous licence [PolyForm Noncommercial 1.0.0](LICENSE) : les contributions sont acceptées aux mêmes conditions.
 
 ## Langue
+
+Le texte affiché s'adresse toujours à la personne en la **vouvoyant**, y compris dans l'extension et dans la demande envoyée à l'IA.
 
 | Quoi                                                                       | Langue   |
 | -------------------------------------------------------------------------- | -------- |
@@ -20,6 +22,7 @@ Règles que chaque modification doit respecter. La plupart sont vérifiées auto
 | Règle                                                                                                      | Vérifiée par                |
 | ---------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Chaque fonction nommée est précédée d'un bloc JSDoc : ce qu'elle fait, `@param`, `@returns`                | `npm run lint:docs`, oxlint |
+| Aucune fonction de plus de 40 lignes (lignes vides et commentaires exclus ; fichiers de tests exceptés)    | oxlint                      |
 | Noms entiers et explicites : pas d'abréviation ni de variable à une lettre                                 | relecture                   |
 | Aucun nombre magique : toute valeur qui a un sens est une constante nommée                                 | relecture                   |
 | Aucun code mort : ni fichier, ni export, ni dépendance, ni variable inutilisés                             | knip, oxlint, TypeScript    |

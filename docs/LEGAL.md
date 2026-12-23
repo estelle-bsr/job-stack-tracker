@@ -14,13 +14,14 @@ Ces informations sont aussi affichées dans l'application (lien « Informations 
 
 ## Licence du code
 
-© 2026 Estelle BOISSERIE. Le code est protégé par le droit d'auteur (Code de la propriété intellectuelle, art. L111-1 et suivants), **tous droits réservés** ([LICENSE](../LICENSE)) :
+© 2026 Estelle BOISSERIE. Le code est distribué sous [PolyForm Noncommercial 1.0.0](../LICENSE), une licence rédigée par des juristes spécialisés en logiciel :
 
-- **autorisé** : utiliser la version en ligne pour suivre ses propres candidatures ; consulter le code sur GitHub ;
-- **interdit** : copier, modifier, redistribuer, vendre ou réutiliser tout ou partie du code, de l'interface, des textes ou du logo sans accord écrit d'Estelle BOISSERIE ;
+- **autorisé** : utiliser, télécharger, étudier, modifier et partager le code pour un usage personnel, pédagogique, de recherche ou au sein d'organismes non commerciaux (associations, établissements d'enseignement…) ;
+- **interdit** : tout usage commercial sans accord écrit d'Estelle BOISSERIE, notamment la vente, l'intégration dans un produit ou un service payant, ou l'utilisation au sein d'une entreprise ;
+- **obligatoire** : toute copie conserve la mention « Required Notice: Copyright (c) 2026 Estelle BOISSERIE » et le texte de la licence ;
 - **sans garantie** : le logiciel est fourni « en l'état ».
 
-Le dépôt étant public, les conditions d'utilisation de GitHub permettent à ses utilisateurs de consulter le code et d'en créer une copie (« fork ») sur GitHub. La licence n'empêche pas matériellement la copie : elle fixe les conditions d'utilisation et fonde une réclamation en cas de non-respect.
+Le dépôt étant public, la licence n'empêche pas matériellement la copie. Elle fixe les conditions d'utilisation et fonde une réclamation en cas de non-respect.
 
 ## Données personnelles (RGPD)
 

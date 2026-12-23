@@ -40,7 +40,7 @@ export const CHAT_SITES = [
   },
 ] as const
 
-type ChatSite = (typeof CHAT_SITES)[number]
+export type ChatSite = (typeof CHAT_SITES)[number]
 type ChatSiteId = ChatSite['id']
 
 /** Longer URLs are commonly refused by servers (16 KB limit, encoding included): the site then opens empty. */

@@ -3,7 +3,7 @@
   "name": "Job & Stack Tracker — Enregistrer une offre",
   "short_name": "Job Tracker",
   "version": "1.0.0",
-  "description": "Enregistre l'offre d'emploi de l'onglet courant dans ton Job & Stack Tracker, en un clic.",
+  "description": "Enregistre l'offre d'emploi de l'onglet courant dans votre Job & Stack Tracker, en un clic.",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": {
     "default_popup": "popup.html",

@@ -2,7 +2,7 @@
   "name": "job-stack-tracker",
   "private": true,
   "version": "1.0.0",
-  "license": "UNLICENSED",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

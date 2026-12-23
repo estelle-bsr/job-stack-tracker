@@ -57,14 +57,12 @@ function fitToPage(page: HTMLElement, content: HTMLElement): PrintResult {
 }
 
 /**
- * Opens the print dialog with the document alone on one A4 page ("Save as PDF" gives a PDF).
- * @param kind - 'cv' (Markdown) or 'letter' (plain text).
- * @param text - Document content.
- * @param title - Document title, used as the suggested PDF file name.
- * @returns The scale applied and whether the document still overflows.
- * @throws Error if the browser refuses to create the print frame.
+ * Adds an invisible, empty page to the document, to print from.
+ * @param title - Page title, used as the suggested PDF file name.
+ * @returns The frame, its document and its window.
+ * @throws Error if the browser refuses to create the frame.
  */
-export async function printDocument(kind: DocKind, text: string, title: string): Promise<PrintResult> {
+function createPrintFrame(title: string): { frame: HTMLIFrameElement; frameDocument: Document; frameWindow: Window } {
   const frame = document.createElement('iframe')
   frame.className = 'print-frame'
   frame.setAttribute('aria-hidden', 'true')
@@ -75,13 +73,19 @@ export async function printDocument(kind: DocKind, text: string, title: string):
     frame.remove()
     throw new Error('le navigateur a refusé de préparer la page')
   }
-
   frameDocument.open()
   frameDocument.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body></body></html>')
   frameDocument.close()
   frameDocument.title = title
+  return { frame, frameDocument, frameWindow }
+}
 
-  // Same styles as the app (fonts, .cv-sheet), then the print rules.
+/**
+ * Copies the app styles (fonts, .cv-sheet) into the print page, then adds the print rules.
+ * @param frameDocument - Document of the print frame.
+ * @returns Promises resolved when each copied stylesheet has loaded.
+ */
+function copyStyles(frameDocument: Document): Promise<void>[] {
   const stylesheets: Promise<void>[] = []
   document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
     const copy = frameDocument.importNode(node, true) as HTMLElement
@@ -91,7 +95,20 @@ export async function printDocument(kind: DocKind, text: string, title: string):
   const printStyleElement = frameDocument.createElement('style')
   printStyleElement.textContent = printStyles
   frameDocument.head.appendChild(printStyleElement)
+  return stylesheets
+}
 
+/**
+ * Opens the print dialog with the document alone on one A4 page ("Save as PDF" gives a PDF).
+ * @param kind - 'cv' (Markdown) or 'letter' (plain text).
+ * @param text - Document content.
+ * @param title - Document title, used as the suggested PDF file name.
+ * @returns The scale applied and whether the document still overflows.
+ * @throws Error if the browser refuses to create the print frame.
+ */
+export async function printDocument(kind: DocKind, text: string, title: string): Promise<PrintResult> {
+  const { frame, frameDocument, frameWindow } = createPrintFrame(title)
+  const stylesheets = copyStyles(frameDocument)
   const root = createRoot(frameDocument.body)
   flushSync(() =>
     root.render(

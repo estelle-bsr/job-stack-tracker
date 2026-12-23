@@ -78,7 +78,7 @@ async function initialize() {
 
   ;[currentTab] = await chrome.tabs.query({ active: true, currentWindow: true })
   if (!currentTab || !/^https?:/.test(currentTab.url || '')) {
-    showDetection('Ouvre une page d’offre pour la pré-remplir.', 'warn')
+    showDetection('Ouvrez une page d’offre pour la pré-remplir.', 'warn')
     return
   }
   form.elements.url.value = currentTab.url
@@ -91,7 +91,7 @@ async function initialize() {
       (jobDescription ? ` · annonce : ${jobDescription.length.toLocaleString('fr-FR')} caractères` : '') +
       (foundDetails.length ? ` · ${foundDetails.join(', ')}` : '')
     if (offer.complete) showDetection(`✓ Offre détectée (${offer.method.join(', ') || 'page'})${summary}`, 'ok')
-    else showDetection('Détection partielle : complète les champs manquants.', 'warn')
+    else showDetection('Détection partielle : complétez les champs manquants.', 'warn')
   } catch (error) {
     // Protected pages (Chrome Web Store, chrome://, PDF files…) cannot be read: manual entry.
     form.elements.position.value ||= currentTab.title || ''

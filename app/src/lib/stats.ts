@@ -70,27 +70,21 @@ function mondayOf(date: Date): Date {
 }
 
 /**
- * Computes the statistics page figures.
- * @param applications - All applications.
- * @param now - Reference date (defaults to now).
- * @param weeks - Number of weeks in the "sent per week" chart.
- * @returns Totals, rates, average response time, and breakdowns by status, source and week.
+ * Days between sending an application and its first answer.
+ * @param application - A sent application that got an answer.
+ * @returns Number of days, or null when a date is missing.
  */
-export function computeStats(applications: Application[], now = new Date(), weeks = DEFAULT_WEEKS_SHOWN): Stats {
-  const sentApplications = applications.filter((application) => application.appliedAt)
-  const respondedApplications = sentApplications.filter((application) => hasReached(application, RESPONSE_STATUSES))
-  const interviewApplications = sentApplications.filter((application) => hasReached(application, INTERVIEW_OR_BETTER))
+function responseDelay(application: Application): number | null {
+  const respondedAt = firstResponseAt(application)
+  return respondedAt && application.appliedAt ? daysBetween(application.appliedAt, respondedAt) : null
+}
 
-  const responseDelays = respondedApplications
-    .map((application) => {
-      const respondedAt = firstResponseAt(application)
-      return respondedAt && application.appliedAt ? daysBetween(application.appliedAt, respondedAt) : null
-    })
-    .filter((delay): delay is number => delay !== null && delay >= 0)
-
-  const byStatus = Object.fromEntries(STATUSES.map((entry) => [entry.id, 0])) as Record<Status, number>
-  for (const application of applications) byStatus[application.status]++
-
+/**
+ * Groups sent applications by source, best response rate first.
+ * @param sentApplications - Applications that were sent.
+ * @returns One entry per source.
+ */
+function statsBySource(sentApplications: Application[]): SourceStats[] {
   const sources = new Map<string, SourceStats>()
   for (const application of sentApplications) {
     const entry = sources.get(application.source) ?? {
@@ -105,12 +99,21 @@ export function computeStats(applications: Application[], now = new Date(), week
     if (hasReached(application, INTERVIEW_OR_BETTER)) entry.interviews++
     sources.set(application.source, entry)
   }
-  const bySource = [...sources.values()]
+  return [...sources.values()]
     .map((entry) => ({ ...entry, responseRate: ratio(entry.responded, entry.sent) }))
     .sort((first, second) => second.responseRate - first.responseRate || second.sent - first.sent)
+}
 
+/**
+ * Counts applications sent each week, oldest week first.
+ * @param sentApplications - Applications that were sent.
+ * @param now - Reference date.
+ * @param weeks - Number of weeks.
+ * @returns The Monday of each week and its count.
+ */
+function sentPerWeek(sentApplications: Application[], now: Date, weeks: number): Stats['weekly'] {
   const currentMonday = mondayOf(now)
-  const weekly = Array.from({ length: weeks }, (_, weekIndex) => {
+  return Array.from({ length: weeks }, (_, weekIndex) => {
     const weekStart = new Date(currentMonday)
     weekStart.setDate(currentMonday.getDate() - (weeks - 1 - weekIndex) * DAYS_PER_WEEK)
     const weekStartDay = today(weekStart)
@@ -120,6 +123,25 @@ export function computeStats(applications: Application[], now = new Date(), week
     }).length
     return { week: weekStartDay, count }
   })
+}
+
+/**
+ * Computes the statistics page figures.
+ * @param applications - All applications.
+ * @param now - Reference date (defaults to now).
+ * @param weeks - Number of weeks in the "sent per week" chart.
+ * @returns Totals, rates, average response time, and breakdowns by status, source and week.
+ */
+export function computeStats(applications: Application[], now = new Date(), weeks = DEFAULT_WEEKS_SHOWN): Stats {
+  const sentApplications = applications.filter((application) => application.appliedAt)
+  const respondedApplications = sentApplications.filter((application) => hasReached(application, RESPONSE_STATUSES))
+  const interviewApplications = sentApplications.filter((application) => hasReached(application, INTERVIEW_OR_BETTER))
+
+  const responseDelays = respondedApplications
+    .map(responseDelay)
+    .filter((delay): delay is number => delay !== null && delay >= 0)
+  const byStatus = Object.fromEntries(STATUSES.map((entry) => [entry.id, 0])) as Record<Status, number>
+  for (const application of applications) byStatus[application.status]++
 
   return {
     total: applications.length,
@@ -133,7 +155,7 @@ export function computeStats(applications: Application[], now = new Date(), week
       ? responseDelays.reduce((sum, delay) => sum + delay, 0) / responseDelays.length
       : null,
     byStatus,
-    bySource,
-    weekly,
+    bySource: statsBySource(sentApplications),
+    weekly: sentPerWeek(sentApplications, now, weeks),
   }
 }

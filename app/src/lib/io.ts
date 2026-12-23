@@ -93,16 +93,25 @@ export function toCSV(applications: Application[]): string {
 }
 
 /**
+ * Picks the separator used by a CSV file, from its first line.
+ * @param source - CSV content.
+ * @returns ";" or ",".
+ */
+function detectSeparator(source: string): string {
+  const firstLine = source.split(/\r?\n/, 1)[0] ?? ''
+  const semicolons = firstLine.match(/;/g)?.length ?? 0
+  const commas = firstLine.match(/,/g)?.length ?? 0
+  return semicolons >= commas ? ';' : ','
+}
+
+/**
  * Parses CSV text: quoted cells, line breaks inside cells, ";" or "," separator.
  * @param text - CSV content.
  * @returns Non-empty rows, each an array of cells.
  */
 export function parseCSV(text: string): string[][] {
   const source = text.replace(/^\uFEFF/, '')
-  const firstLine = source.split(/\r?\n/, 1)[0] ?? ''
-  const semicolons = firstLine.match(/;/g)?.length ?? 0
-  const commas = firstLine.match(/,/g)?.length ?? 0
-  const separator = semicolons >= commas ? ';' : ','
+  const separator = detectSeparator(source)
   const rows: string[][] = []
   let row: string[] = []
   let cell = ''
@@ -191,4 +200,25 @@ export function download(filename: string, content: string, mimeType: string): v
 export async function importFile(file: File): Promise<Application[]> {
   const text = await file.text()
   return file.name.toLowerCase().endsWith('.json') ? fromJSON(text) : fromCSV(text)
+}
+
+/**
+ * Copies text to the clipboard, with a fallback for browsers that refuse the modern API.
+ * @param text - Text to copy.
+ * @returns True if the copy succeeded.
+ */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const hiddenField = document.createElement('textarea')
+    hiddenField.className = 'clipboard-fallback'
+    hiddenField.value = text
+    document.body.appendChild(hiddenField)
+    hiddenField.select()
+    const copied = document.execCommand('copy')
+    hiddenField.remove()
+    return copied
+  }
 }

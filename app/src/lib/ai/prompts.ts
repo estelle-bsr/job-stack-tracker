@@ -35,34 +35,34 @@ export interface ChatMessage {
   content: string
 }
 
-export const SYSTEM_PROMPT = `Tu es un conseiller en recrutement. Tu aides un·e candidat·e à adapter sa candidature à une offre d'emploi précise, à partir des documents qu'il/elle fournit (CV et/ou lettre de motivation modèle) et de l'annonce.
+export const SYSTEM_PROMPT = `Vous êtes un conseiller en recrutement. Vous aidez un·e candidat·e à adapter sa candidature à une offre d'emploi précise, à partir des documents qu'il/elle fournit (CV et/ou lettre de motivation modèle) et de l'annonce.
 
-Règle la plus importante : n'invente rien. Tu n'ajoutes aucune expérience, entreprise, date, diplôme, compétence, outil ou chiffre qui ne figure pas dans les documents fournis. Si l'annonce demande quelque chose que le profil n'a pas, tu ne le revendiques pas et tu le signales dans les notes. Un document qui revendique une compétence inexistante met le/la candidat·e en difficulté en entretien.
+Règle la plus importante : n'invente rien. Vous n'ajoutez aucune expérience, entreprise, date, diplôme, compétence, outil ou chiffre qui ne figure pas dans les documents fournis. Si l'annonce demande quelque chose que le profil n'a pas, vous ne le revendiquez pas et vous le signalez dans les notes. Un document qui revendique une compétence inexistante met le/la candidat·e en difficulté en entretien.
 
-Tu réponds uniquement dans le format demandé, sans phrase d'introduction ni de conclusion.`
+Vous répondez uniquement dans le format demandé, sans phrase d'introduction ni de conclusion.`
 
-const LETTER_FROM_TEMPLATE = `- Pars de la lettre modèle : garde sa voix, son niveau de langue et sa structure. C'est une adaptation, pas une réécriture libre.`
-const LETTER_FROM_SCRATCH = `- Le/la candidat·e n'a pas de lettre modèle : rédige une lettre complète, simple et naturelle, structurée ainsi : accroche liée au poste, ce que le/la candidat·e apporte, pourquoi cette entreprise, demande d'entretien et formule de politesse. Évite les formules toutes faites.`
+const LETTER_FROM_TEMPLATE = `- Partez de la lettre modèle : gardez sa voix, son niveau de langue et sa structure. C'est une adaptation, pas une réécriture libre.`
+const LETTER_FROM_SCRATCH = `- Le/la candidat·e n'a pas de lettre modèle : rédigez une lettre complète, simple et naturelle, structurée ainsi : accroche liée au poste, ce que le/la candidat·e apporte, pourquoi cette entreprise, demande d'entretien et formule de politesse. Évitez les formules toutes faites.`
 
 /**
  * @param hasTemplate - True when the user provided a template letter.
  * @returns The writing rules of the cover letter.
  */
 const letterRules = (hasTemplate: boolean): string => `${hasTemplate ? LETTER_FROM_TEMPLATE : LETTER_FROM_SCRATCH}
-- Choisis les 2 ou 3 expériences, projets ou compétences du CV les plus utiles pour ce poste et explique concrètement en quoi ils répondent à l'annonce. Reprends le vocabulaire de l'annonce quand le CV le justifie.
-- Donne une raison précise de vouloir ce poste dans cette entreprise, sans flatterie générique.
-- Quand une information manque (nom du recruteur, date de disponibilité…), laisse un champ entre crochets, par exemple [Nom du recruteur].
+- Choisissez les 2 ou 3 expériences, projets ou compétences du CV les plus utiles pour ce poste et expliquez concrètement en quoi ils répondent à l'annonce. Reprenez le vocabulaire de l'annonce quand le CV le justifie.
+- Donnez une raison précise de vouloir ce poste dans cette entreprise, sans flatterie générique.
+- Quand une information manque (nom du recruteur, date de disponibilité…), laissez un champ entre crochets, par exemple [Nom du recruteur].
 - Une page maximum : 250 à 400 mots.`
 
 const LETTER_FORMAT = `<lettre>
 (la lettre complète, en texte brut)
 </lettre>`
 
-const CV_RULES = `- Garde exactement les mêmes postes, entreprises, dates, diplômes et coordonnées que le CV d'origine.
-- Tu peux : réordonner les sections et les compétences, mettre en avant ce qui sert l'offre, raccourcir ce qui ne sert pas, reformuler les descriptions avec le vocabulaire de l'annonce quand c'est vrai, et écrire un court profil ciblé.
-- N'ajoute aucune compétence, aucun outil, aucune réalisation ni aucun chiffre absent du CV d'origine.
-- Le CV doit tenir sur UNE SEULE page A4 (environ 400 à 550 mots au total) : 2 à 4 puces par poste, une ligne par puce si possible ; plutôt que de dépasser, réduis à une seule ligne (intitulé, entreprise, dates) les expériences anciennes ou sans lien avec l'offre.
-- N'inclus une section que si le CV d'origine contient les informations correspondantes.`
+const CV_RULES = `- Gardez exactement les mêmes postes, entreprises, dates, diplômes et coordonnées que le CV d'origine.
+- Vous pouvez : réordonner les sections et les compétences, mettre en avant ce qui sert l'offre, raccourcir ce qui ne sert pas, reformuler les descriptions avec le vocabulaire de l'annonce quand c'est vrai, et écrire un court profil ciblé.
+- N'ajoutez aucune compétence, aucun outil, aucune réalisation ni aucun chiffre absent du CV d'origine.
+- Le CV doit tenir sur UNE SEULE page A4 (environ 400 à 550 mots au total) : 2 à 4 puces par poste, une ligne par puce si possible ; plutôt que de dépasser, réduisez à une seule ligne (intitulé, entreprise, dates) les expériences anciennes ou sans lien avec l'offre.
+- N'incluez une section que si le CV d'origine contient les informations correspondantes.`
 
 const CV_FORMAT = `<cv>
 # Prénom Nom
@@ -104,22 +104,22 @@ const notesFormat = (content: string): string => `<notes>
  */
 function task(target: GenTarget, hasTemplate: boolean): string {
   if (target === 'letter') {
-    return `TÂCHE : écris la lettre de motivation adaptée à cette offre.
+    return `TÂCHE : écrivez la lettre de motivation adaptée à cette offre.
 ${letterRules(hasTemplate)}
 
 Format de réponse, exactement :
 ${LETTER_FORMAT}
-${notesFormat('ce que tu as adapté, les champs entre crochets à compléter')}`
+${notesFormat('ce que vous avez adapté, les champs entre crochets à compléter')}`
   }
   if (target === 'cv') {
-    return `TÂCHE : réécris le CV pour qu'il corresponde au mieux à cette offre.
+    return `TÂCHE : réécrivez le CV pour qu'il corresponde au mieux à cette offre.
 ${CV_RULES}
 
 Format de réponse, exactement (le CV en Markdown simple) :
 ${CV_FORMAT}
-${notesFormat('ce que tu as mis en avant')}`
+${notesFormat('ce que vous avez mis en avant')}`
   }
-  return `TÂCHE : prépare deux documents adaptés à cette offre : (1) la lettre de motivation, (2) le CV.
+  return `TÂCHE : préparez deux documents adaptés à cette offre : (1) la lettre de motivation, (2) le CV.
 
 Pour la lettre :
 ${letterRules(hasTemplate)}
@@ -130,7 +130,7 @@ ${CV_RULES}
 Format de réponse, exactement (la lettre en texte brut, puis le CV en Markdown simple) :
 ${LETTER_FORMAT}
 ${CV_FORMAT}
-${notesFormat('ce que tu as adapté dans la lettre et mis en avant dans le CV, les champs entre crochets à compléter')}`
+${notesFormat('ce que vous avez adapté dans la lettre et mis en avant dans le CV, les champs entre crochets à compléter')}`
 }
 
 const TONES = {
@@ -146,7 +146,7 @@ const TONES = {
  */
 export function missingInputs(input: Omit<PromptInput, 'options'>): string[] {
   const missing: string[] = []
-  if (!input.cv.trim()) missing.push('ton CV')
+  if (!input.cv.trim()) missing.push('votre CV')
   if (!input.job.description.trim()) missing.push("le texte de l'annonce")
   return missing
 }
@@ -178,7 +178,7 @@ export function buildMessages(input: PromptInput, today: string): ChatMessage[] 
   const preferences = [
     `Date du jour : ${today}.`,
     input.kind !== 'cv' ? `Ton de la lettre : ${TONES[options.tone]}` : '',
-    options.language === 'en' ? 'Rédige en anglais.' : 'Rédige en français.',
+    options.language === 'en' ? 'Rédigez en anglais.' : 'Rédigez en français.',
     options.instructions.trim() ? `Consignes du/de la candidat·e : ${options.instructions.trim()}` : '',
   ]
     .filter(Boolean)
@@ -210,5 +210,5 @@ ${user.trim()}
 
 ---
 
-Présentation de ta réponse : mets TOUTE ta réponse (balises comprises) dans un unique bloc de code délimité par \`\`\`, sans aucun texte avant ou après, pour que je puisse la copier en un clic.`
+Présentation de votre réponse : mettez TOUTE votre réponse (balises comprises) dans un unique bloc de code délimité par \`\`\`, sans aucun texte avant ou après, pour que je puisse la copier en un clic.`
 }

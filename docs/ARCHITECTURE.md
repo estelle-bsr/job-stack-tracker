@@ -30,11 +30,11 @@ app/
     check-docs.mjs          Échoue si une fonction nommée n'a pas de JSDoc (npm run lint:docs)
   src/
     main.tsx                Point d'entrée
-    App.tsx                 Structure : barre du haut, filtres, vue courante, fenêtres, pied de page
+    App.tsx                 Assemble la page : état global, barre du haut, bandeaux, filtres, vue, fenêtres
     index.css               Jetons de la charte puis une section par écran
     styles/
       print-document.css    Mise en page A4 de la lettre et du CV imprimés
-    components/             Un composant d'interface par fichier
+    components/             Composants d'interface, découpés en petites fonctions (40 lignes au plus)
     lib/                    Logique sans interface, testée
     assets/fonts/           Polices Inter et Outfit et leur licence OFL
 extension/                  Extension Chrome (voir extension/README.md)
@@ -44,21 +44,24 @@ docs/                       Documentation utilisateur, juridique et technique, c
 
 ### Logique (`app/src/lib`)
 
-| Module                        | Rôle                                                                                           |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
-| `types.ts`                    | Modèle `Application`, statuts et leurs couleurs, contrats, sources, champs de l'offre          |
-| `applications.ts`             | Création, mise à jour, changement de statut, normalisation des données importées, `safeUrl`    |
-| `storage.ts`                  | `ApplicationRepository` et son implémentation `localStorage`, réglages                         |
-| `useApplications.ts`          | Hook : état des candidatures, persistance, synchronisation entre onglets                       |
-| `incoming.ts`                 | Lecture d'une offre envoyée par l'extension, détection des doublons                            |
-| `reminders.ts`, `stats.ts`    | Relances à faire ; indicateurs (taux, délais, envois par semaine, sources)                     |
-| `io.ts`                       | Export et import JSON et CSV                                                                   |
-| `backup.ts`, `useBackup.ts`   | Stockage persistant, rappel de sauvegarde, sauvegarde automatique dans un fichier              |
-| `offer.ts`                    | Détails de l'offre retrouvés dans le texte de l'annonce                                        |
-| `geo.ts`, `useTravel.ts`      | Géocodage et itinéraires IGN, cache des trajets                                                |
-| `assistant.ts`, `ai/`         | Profil, choix du moteur, consignes envoyées à l'IA, appels en streaming, lecture de la réponse |
-| `pdf.ts`, `printDocument.tsx` | Lecture d'un CV PDF ; impression de la lettre ou du CV sur une page A4                         |
-| `dates.ts`, `demo.ts`         | Dates ; candidatures fictives de démonstration (`?demo`)                                       |
+| Module                                | Rôle                                                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `types.ts`                            | Modèle `Application`, statuts et leurs couleurs, contrats, sources, champs de l'offre          |
+| `applications.ts`                     | Création, mise à jour, changement de statut, normalisation des données importées, `safeUrl`    |
+| `storage.ts`                          | `ApplicationRepository` et son implémentation `localStorage`, réglages                         |
+| `useApplications.ts`                  | Hook : état des candidatures, persistance, synchronisation entre onglets                       |
+| `useFilters.ts`, `views.ts`           | Recherche et filtres du Kanban et de la liste ; liste des pages                                |
+| `useIncomingOffer.ts`                 | Offre reçue de l'extension (ajout, formulaire ou fiche existante complétée) et lien `?demo`    |
+| `incoming.ts`                         | Lecture d'une offre envoyée par l'extension, détection des doublons                            |
+| `reminders.ts`, `stats.ts`            | Relances à faire ; indicateurs (taux, délais, envois par semaine, sources)                     |
+| `io.ts`                               | Export et import JSON et CSV                                                                   |
+| `backup.ts`, `useBackup.ts`           | Stockage persistant, rappel de sauvegarde, sauvegarde automatique dans un fichier              |
+| `offer.ts`                            | Détails de l'offre retrouvés dans le texte de l'annonce                                        |
+| `geo.ts`, `useTravel.ts`              | Géocodage et itinéraires IGN, cache des trajets                                                |
+| `assistant.ts`, `ai/`                 | Profil, choix du moteur, consignes envoyées à l'IA, appels en streaming, lecture de la réponse |
+| `useAssistant.ts`, `useGeneration.ts` | État de l'assistant ; génération en continu, chronomètre, arrêt                                |
+| `pdf.ts`, `printDocument.tsx`         | Lecture d'un CV PDF ; impression de la lettre ou du CV sur une page A4                         |
+| `dates.ts`, `demo.ts`                 | Dates ; candidatures fictives de démonstration (`?demo`)                                       |
 
 ## Couches
 
@@ -67,7 +70,7 @@ Les dépendances vont uniquement vers le bas : une couche n'importe jamais une c
 ```mermaid
 flowchart TD
   App[App.tsx] --> Components[components/]
-  App --> Hooks[hooks : useApplications, useBackup, useTravel]
+  App --> Hooks[hooks : useApplications, useBackup, useFilters, useIncomingOffer]
   Components --> Hooks
   Components --> Lib[lib/ : fonctions pures]
   Hooks --> Lib
@@ -90,7 +93,7 @@ sequenceDiagram
   E->>P: clic sur l'icône : lit l'offre (extract.js)
   E->>E: la personne vérifie les champs
   E->>T: ouvre /?add=1&company=…&description=…
-  T->>T: incoming.ts valide, complète les détails, cherche un doublon
+  T->>T: useIncomingOffer valide, complète les détails, cherche un doublon
   T->>S: enregistre la fiche (ou ouvre le formulaire, ou la fiche existante)
   T->>T: retire les paramètres de l'adresse
 ```

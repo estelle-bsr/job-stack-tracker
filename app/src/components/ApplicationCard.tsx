@@ -14,13 +14,49 @@ interface Props {
 }
 
 /**
+ * Bottom of a card: date sent, assistant button and link to the offer.
+ * @param props - The application and the assistant action.
+ * @param props.app - The application.
+ * @param props.onLetter - Opens the AI assistant.
+ * @returns The card footer.
+ */
+function CardFoot({ app, onLetter }: Pick<Props, 'app' | 'onLetter'>) {
+  const hasDocuments = !!(app.coverLetter || app.tailoredCv)
+  return (
+    <div className="card-foot">
+      <span className="date" title="Date d'envoi">
+        {app.appliedAt ? `Envoyée le ${formatDate(app.appliedAt)}` : 'Pas encore envoyée'}
+      </span>
+      <span className="card-actions">
+        <button
+          className={`icon-btn ${hasDocuments ? 'has-letter' : ''}`}
+          onClick={onLetter}
+          title={
+            hasDocuments
+              ? 'Lettre / CV enregistrés — ouvrir l’assistant IA'
+              : 'Générer lettre et CV adaptés (assistant IA)'
+          }
+          aria-label={`Assistant IA pour ${app.company}`}
+        >
+          ✨
+        </button>
+        {app.url && (
+          <a href={app.url} target="_blank" rel="noreferrer" className="link" aria-label="Voir l'offre">
+            ↗
+          </a>
+        )}
+      </span>
+    </div>
+  )
+}
+
+/**
  * Kanban card of one application, draggable, with a follow-up banner when an answer is overdue.
  * @param props - The application and its actions.
  * @returns The card.
  */
 export function ApplicationCard({ app, followUpDays, onEdit, onFollowUp, onLetter }: Props) {
   const followUp = followUpInfo(app, followUpDays)
-  const hasDocuments = !!(app.coverLetter || app.tailoredCv)
 
   return (
     <article
@@ -46,30 +82,7 @@ export function ApplicationCard({ app, followUpDays, onEdit, onFollowUp, onLette
         {app.source && <span className="tag muted">{app.source}</span>}
         {app.location && <span className="tag muted">{app.location}</span>}
       </div>
-      <div className="card-foot">
-        <span className="date" title="Date d'envoi">
-          {app.appliedAt ? `Envoyée le ${formatDate(app.appliedAt)}` : 'Pas encore envoyée'}
-        </span>
-        <span className="card-actions">
-          <button
-            className={`icon-btn ${hasDocuments ? 'has-letter' : ''}`}
-            onClick={onLetter}
-            title={
-              hasDocuments
-                ? 'Lettre / CV enregistrés — ouvrir l’assistant IA'
-                : 'Générer lettre et CV adaptés (assistant IA)'
-            }
-            aria-label={`Assistant IA pour ${app.company}`}
-          >
-            ✨
-          </button>
-          {app.url && (
-            <a href={app.url} target="_blank" rel="noreferrer" className="link" aria-label="Voir l'offre">
-              ↗
-            </a>
-          )}
-        </span>
-      </div>
+      <CardFoot app={app} onLetter={onLetter} />
       {followUp?.due && (
         <div className="followup">
           <span>⏰ Pas de réponse depuis {followUp.days} j</span>

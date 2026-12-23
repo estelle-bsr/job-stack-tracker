@@ -12,10 +12,10 @@ const input: PromptInput = {
 describe('missingInputs', () => {
   it('always requires the CV and the job ad', () => {
     expect(missingInputs({ ...input, cv: '', job: { ...input.job, description: '' } })).toEqual([
-      'ton CV',
+      'votre CV',
       "le texte de l'annonce",
     ])
-    expect(missingInputs({ ...input, kind: 'both', cv: '' })).toEqual(['ton CV'])
+    expect(missingInputs({ ...input, kind: 'both', cv: '' })).toEqual(['votre CV'])
   })
 
   it('accepts a letter without template', () => {
@@ -34,7 +34,7 @@ describe('buildMessages', () => {
     expect(user).toContain('<cv>\nDev React')
     expect(user).toContain('Entreprise : Doctolib\nPoste : Dev Front\n\nVous développerez')
     expect(user).toContain('<lettre>')
-    expect(user).toContain('Rédige en anglais.')
+    expect(user).toContain('Rédigez en anglais.')
     expect(user).toContain('Dispo en mars')
     expect(cv[1].content).toContain('<cv>\n# Prénom Nom')
   })

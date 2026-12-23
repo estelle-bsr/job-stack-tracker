@@ -6,7 +6,7 @@
 
 **Tableau de bord pour suivre ses candidatures** (stage, alternance, CDI…). Chaque candidature avance dans un Kanban, les relances sont signalées au bon moment, les offres se comparent côte à côte et se situent sur une carte avec le temps de trajet. Un assistant IA gratuit adapte la lettre de motivation et le CV à chaque annonce, et une extension Chrome enregistre une offre en un clic.
 
-Projet personnel de portfolio, réalisé par Estelle BOISSERIE. Code protégé, **tous droits réservés** (voir [Licence et mentions légales](#licence-et-mentions-légales)).
+Projet personnel de portfolio, réalisé par Estelle BOISSERIE. Distribué sous licence **PolyForm Noncommercial** (voir [Licence et mentions légales](#licence-et-mentions-légales)).
 
 ![Kanban des candidatures](docs/screenshots/kanban.png)
 
@@ -102,10 +102,10 @@ Services utilisés : Géoplateforme de l'IGN (carte, adresses, itinéraires) et,
 
 ## Licence et mentions légales
 
-© 2026 Estelle BOISSERIE. **Tous droits réservés** ([LICENSE](LICENSE)) :
+© 2026 Estelle BOISSERIE. Distribué sous licence [PolyForm Noncommercial 1.0.0](LICENSE) :
 
-- ✅ utiliser la [version en ligne](https://estelle-bsr.github.io/job-stack-tracker/) pour suivre ses propres candidatures, et consulter le code ;
-- ❌ **copier, modifier, redistribuer ou réutiliser le code** est interdit sans accord écrit d'Estelle BOISSERIE ;
-- 📌 les bibliothèques, polices et données de tiers restent soumises à leurs propres licences.
+- ✅ utiliser, télécharger, étudier et modifier le code pour un usage **personnel, pédagogique ou de recherche** ;
+- ❌ **tout usage commercial est interdit**, y compris l'utilisation au sein d'une entreprise, sans accord écrit d'Estelle BOISSERIE ;
+- 📌 toute copie doit conserver la mention de copyright et la licence : personne ne peut présenter le projet comme le sien.
 
 Données personnelles : **aucune n'est collectée par l'éditeur**, tout reste dans le navigateur. Mentions légales, confidentialité et limites : voir [docs/LEGAL.md](docs/LEGAL.md), aussi consultables dans l'application (lien « Informations légales » en bas de page). Les bibliothèques et données restent la propriété de leurs auteurs : [CREDITS.md](CREDITS.md).

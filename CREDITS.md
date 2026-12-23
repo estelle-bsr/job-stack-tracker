@@ -1,6 +1,6 @@
 # Crédits et sources
 
-© 2026 Estelle BOISSERIE. Le code de ce dépôt est protégé, **tous droits réservés** ([LICENSE](LICENSE)) : aucune copie, modification ni réutilisation sans accord écrit.
+© 2026 Estelle BOISSERIE. Le code de ce dépôt est distribué sous la licence [PolyForm Noncommercial 1.0.0](LICENSE) : usage personnel, pédagogique et de recherche autorisé, **tout usage commercial interdit sans accord écrit**. Toute copie doit conserver la mention de copyright et la licence.
 
 Les bibliothèques, polices et données ci-dessous restent la propriété de leurs auteurs, sous leurs propres licences. Cette liste est aussi consultable dans l'application (lien « Informations légales » en bas de page). Le texte complet des licences des bibliothèques est fourni avec chaque paquet (`app/node_modules/<paquet>/LICENSE`) et celui des polices dans `app/src/assets/fonts/`. Le cadre juridique complet est décrit dans [docs/LEGAL.md](docs/LEGAL.md).
 
