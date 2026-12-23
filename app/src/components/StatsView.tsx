@@ -39,7 +39,11 @@ export function StatsView({ apps }: { apps: Application[] }) {
     <div className="stats">
       <div className="kpis">
         <KeyFigure label="Candidatures envoyées" value={String(stats.sent)} detail={`${stats.total} au total`} />
-        <KeyFigure label="Taux de réponse" value={formatPercent(stats.responseRate)} detail={`${stats.responded} réponse(s)`} />
+        <KeyFigure
+          label="Taux de réponse"
+          value={formatPercent(stats.responseRate)}
+          detail={`${stats.responded} réponse(s)`}
+        />
         <KeyFigure
           label="Taux d'entretien"
           value={formatPercent(stats.interviewRate)}
@@ -59,7 +63,10 @@ export function StatsView({ apps }: { apps: Application[] }) {
             <div className="hbar" key={status.id}>
               <span className="hbar-label">{status.label}</span>
               <span className="hbar-track">
-                <span className="hbar-fill colored" style={barStyle(stats.byStatus[status.id] / largestStatus, status.color)} />
+                <span
+                  className="hbar-fill colored"
+                  style={barStyle(stats.byStatus[status.id] / largestStatus, status.color)}
+                />
               </span>
               <span className="hbar-value">{stats.byStatus[status.id]}</span>
             </div>
@@ -86,7 +93,13 @@ export function StatsView({ apps }: { apps: Application[] }) {
           ) : (
             <table>
               <thead>
-                <tr><th>Source</th><th>Envoyées</th><th>Réponses</th><th>Entretiens</th><th>Taux de réponse</th></tr>
+                <tr>
+                  <th>Source</th>
+                  <th>Envoyées</th>
+                  <th>Réponses</th>
+                  <th>Entretiens</th>
+                  <th>Taux de réponse</th>
+                </tr>
               </thead>
               <tbody>
                 {stats.bySource.map((source) => (

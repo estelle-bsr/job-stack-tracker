@@ -36,7 +36,7 @@ describe('extractOfferDetails', () => {
 
   it('finds details in sentences without labels', () => {
     const result = extractOfferDetails(
-      "CDI basé au 3 avenue Victor Hugo 69002 Lyon. Rémunération entre 38 et 42 k€ brut annuel selon profil. Le télétravail est possible deux jours par semaine. Poste à pourvoir dès que possible.",
+      'CDI basé au 3 avenue Victor Hugo 69002 Lyon. Rémunération entre 38 et 42 k€ brut annuel selon profil. Le télétravail est possible deux jours par semaine. Poste à pourvoir dès que possible.',
     )
     expect(result.address).toBe('3 avenue Victor Hugo 69002 Lyon')
     expect(result.salary).toMatch(/^38 et 42 k€ brut annuel/)
@@ -53,7 +53,9 @@ describe('extractOfferDetails', () => {
   })
 
   it('reads benefits written on one line', () => {
-    expect(extractOfferDetails('Avantages : mutuelle, tickets resto ; RTT').benefits).toBe('mutuelle\ntickets resto\nRTT')
+    expect(extractOfferDetails('Avantages : mutuelle, tickets resto ; RTT').benefits).toBe(
+      'mutuelle\ntickets resto\nRTT',
+    )
   })
 })
 

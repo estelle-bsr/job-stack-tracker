@@ -14,7 +14,15 @@ import { findDuplicate, parseIncomingOffer } from './lib/incoming'
 import { download, importFile, toCSV } from './lib/io'
 import { isDue } from './lib/reminders'
 import { loadSettings, saveSettings } from './lib/storage'
-import { CONTRACTS, OFFER_FIELDS, STATUSES, statusLabel, type Application, type ApplicationDraft, type Status } from './lib/types'
+import {
+  CONTRACTS,
+  OFFER_FIELDS,
+  STATUSES,
+  statusLabel,
+  type Application,
+  type ApplicationDraft,
+  type Status,
+} from './lib/types'
 import { useApplications } from './lib/useApplications'
 import { useBackup } from './lib/useBackup'
 
@@ -40,6 +48,8 @@ const VIEW_LABELS: Record<View, string> = {
   letter: '✨ Assistant IA',
 }
 const TOAST_DURATION_MS = 4500
+/** Fields of an already tracked offer that the extension may fill in when they are empty. */
+const COMPLETABLE_FIELDS = ['description', ...OFFER_FIELDS.map(([field]) => field)] as const
 const MIN_FOLLOW_UP_DAYS = 1
 
 /**
@@ -95,9 +105,7 @@ export default function App() {
     const duplicate = findDuplicate(store.apps, draft)
     if (duplicate) {
       // Fills what the existing application lacks (job ad, address, salary…) with what the extension sent.
-      const missingFields = (['description', ...OFFER_FIELDS.map(([field]) => field)] as const).filter(
-        (field) => !duplicate[field].trim() && draft[field].trim(),
-      )
+      const missingFields = COMPLETABLE_FIELDS.filter((field) => !duplicate[field].trim() && draft[field].trim())
       const completed = missingFields.length
         ? { ...duplicate, ...Object.fromEntries(missingFields.map((field) => [field, draft[field]])) }
         : duplicate
@@ -124,6 +132,10 @@ export default function App() {
 
   // Shortcuts: "n" new application, "/" search.
   useEffect(() => {
+    /**
+     * Handles the keyboard shortcuts, except while typing in a field.
+     * @param event - Key pressed.
+     */
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement).closest('input, textarea, select, dialog')) return
       if (event.key === 'n') {
@@ -146,8 +158,8 @@ export default function App() {
       (application) =>
         (contract === 'all' || application.contract === contract) &&
         (!normalizedQuery ||
-          [application.company, application.position, application.notes, application.location, application.source].some((text) =>
-            text.toLowerCase().includes(normalizedQuery),
+          [application.company, application.position, application.notes, application.location, application.source].some(
+            (text) => text.toLowerCase().includes(normalizedQuery),
           )),
     )
   }, [store.apps, query, contract])
@@ -155,7 +167,11 @@ export default function App() {
   const visible = useMemo(
     () =>
       searched.filter((application) =>
-        filter === 'all' ? true : filter === 'due' ? isDue(application, settings.followUpDays) : application.status === filter,
+        filter === 'all'
+          ? true
+          : filter === 'due'
+            ? isDue(application, settings.followUpDays)
+            : application.status === filter,
       ),
     [searched, filter, settings.followUpDays],
   )
@@ -185,7 +201,10 @@ export default function App() {
   const importApplications = async (file: File) => {
     try {
       const list = await importFile(file)
-      if (!list.length) return alert('Aucune candidature trouvée dans ce fichier.')
+      if (!list.length) {
+        alert('Aucune candidature trouvée dans ce fichier.')
+        return
+      }
       if (confirm(`Importer ${list.length} candidature(s) ? Les fiches ayant le même identifiant seront remplacées.`)) {
         store.importMany(list)
       }
@@ -216,7 +235,13 @@ export default function App() {
         </div>
         <nav className="tabs" role="tablist">
           {VIEWS.map((tab) => (
-            <button key={tab} role="tab" aria-selected={view === tab} className={view === tab ? 'active' : ''} onClick={() => setView(tab)}>
+            <button
+              key={tab}
+              role="tab"
+              aria-selected={view === tab}
+              className={view === tab ? 'active' : ''}
+              onClick={() => setView(tab)}
+            >
               {VIEW_LABELS[tab]}
             </button>
           ))}
@@ -225,12 +250,23 @@ export default function App() {
           <button
             className={`btn ghost backup-btn ${backup.reminder || backup.auto === 'paused' ? 'attention' : ''}`}
             onClick={() => setShowBackup(true)}
-            title={backup.auto === 'active' ? `Sauvegarde automatique active (${backup.state.autoFileName})` : 'Sauvegarder / restaurer tes données'}
+            title={
+              backup.auto === 'active'
+                ? `Sauvegarde automatique active (${backup.state.autoFileName})`
+                : 'Sauvegarder / restaurer tes données'
+            }
           >
             {backup.auto === 'active' ? '✓ Sauvegarde' : '💾 Sauvegarde'}
           </button>
-          <button className="btn ghost" onClick={() => download(`candidatures-${today()}.csv`, toCSV(store.apps), 'text/csv;charset=utf-8')}>Export CSV</button>
-          <button className="btn ghost" onClick={() => fileInput.current?.click()}>Importer</button>
+          <button
+            className="btn ghost"
+            onClick={() => download(`candidatures-${today()}.csv`, toCSV(store.apps), 'text/csv;charset=utf-8')}
+          >
+            Export CSV
+          </button>
+          <button className="btn ghost" onClick={() => fileInput.current?.click()}>
+            Importer
+          </button>
           <input
             ref={fileInput}
             type="file"
@@ -242,7 +278,11 @@ export default function App() {
               event.target.value = ''
             }}
           />
-          <button className="btn primary" onClick={() => setForm({ mode: 'new', draft: emptyDraft() })} title="Raccourci : N">
+          <button
+            className="btn primary"
+            onClick={() => setForm({ mode: 'new', draft: emptyDraft() })}
+            title="Raccourci : N"
+          >
             + Nouvelle
           </button>
         </div>
@@ -250,22 +290,38 @@ export default function App() {
 
       {backup.auto === 'paused' ? (
         <div className="banner backup-banner" role="status">
-          <span>💾 La sauvegarde automatique dans <strong>{backup.state.autoFileName ?? 'ton fichier'}</strong> est en pause : le navigateur redemande l'autorisation.</span>
+          <span>
+            💾 La sauvegarde automatique dans <strong>{backup.state.autoFileName ?? 'ton fichier'}</strong> est en pause
+            : le navigateur redemande l'autorisation.
+          </span>
           <span className="banner-actions">
-            <button className="btn tiny primary" onClick={() => void backup.resumeAuto()}>Reprendre</button>
+            <button className="btn tiny primary" onClick={() => void backup.resumeAuto()}>
+              Reprendre
+            </button>
           </span>
         </div>
       ) : (
         backup.reminder && (
           <div className="banner backup-banner" role="status">
             <span>
-              💾 {backup.state.lastBackupAt ? `Dernière sauvegarde ${ago(backup.state.lastBackupAt)}, et tu as fait des modifications depuis.` : `Tes ${store.apps.length} candidatures ne sont enregistrées que dans ce navigateur.`}{' '}
+              💾{' '}
+              {backup.state.lastBackupAt
+                ? `Dernière sauvegarde ${ago(backup.state.lastBackupAt)}, et tu as fait des modifications depuis.`
+                : `Tes ${store.apps.length} candidatures ne sont enregistrées que dans ce navigateur.`}{' '}
               Une sauvegarde évite de tout perdre si les données du navigateur sont effacées.
             </span>
             <span className="banner-actions">
-              <button className="btn tiny primary" onClick={backup.downloadBackup}>Sauvegarder maintenant</button>
-              {backup.autoSupported && <button className="btn tiny" onClick={() => setShowBackup(true)}>Sauvegarde auto…</button>}
-              <button className="btn tiny ghost" onClick={backup.snooze}>Plus tard</button>
+              <button className="btn tiny primary" onClick={backup.downloadBackup}>
+                Sauvegarder maintenant
+              </button>
+              {backup.autoSupported && (
+                <button className="btn tiny" onClick={() => setShowBackup(true)}>
+                  Sauvegarde auto…
+                </button>
+              )}
+              <button className="btn tiny ghost" onClick={backup.snooze}>
+                Plus tard
+              </button>
             </span>
           </div>
         )
@@ -279,7 +335,8 @@ export default function App() {
             setView('kanban')
           }}
         >
-          ⏰ {dueCount} candidature(s) sans réponse depuis {settings.followUpDays} jours ou plus — voir les relances à faire
+          ⏰ {dueCount} candidature(s) sans réponse depuis {settings.followUpDays} jours ou plus — voir les relances à
+          faire
         </button>
       )}
 
@@ -295,7 +352,9 @@ export default function App() {
           />
           <select value={contract} onChange={(event) => setContract(event.target.value)} aria-label="Type de contrat">
             <option value="all">Tous contrats</option>
-            {CONTRACTS.map((contractType) => <option key={contractType}>{contractType}</option>)}
+            {CONTRACTS.map((contractType) => (
+              <option key={contractType}>{contractType}</option>
+            ))}
           </select>
           <label className="threshold" title="Nombre de jours sans réponse avant de proposer une relance">
             Relance après
@@ -305,14 +364,21 @@ export default function App() {
               max={90}
               value={settings.followUpDays}
               onChange={(event) =>
-                setSettings({ ...settings, followUpDays: Math.max(MIN_FOLLOW_UP_DAYS, Number(event.target.value) || MIN_FOLLOW_UP_DAYS) })
+                setSettings({
+                  ...settings,
+                  followUpDays: Math.max(MIN_FOLLOW_UP_DAYS, Number(event.target.value) || MIN_FOLLOW_UP_DAYS),
+                })
               }
             />
             j
           </label>
           <div className="chips" role="group" aria-label="Filtrer par statut">
             {(['all', ...STATUSES.map((status) => status.id), 'due'] as Filter[]).map((chip) => (
-              <button key={chip} className={`chip ${filter === chip ? 'active' : ''} ${chip === 'due' ? 'warn' : ''}`} onClick={() => setFilter(chip)}>
+              <button
+                key={chip}
+                className={`chip ${filter === chip ? 'active' : ''} ${chip === 'due' ? 'warn' : ''}`}
+                onClick={() => setFilter(chip)}
+              >
                 {chip === 'all' ? 'Toutes' : chip === 'due' ? '⏰ À relancer' : statusLabel(chip)}
                 <span className="chip-count">{countFor(chip)}</span>
               </button>
@@ -335,27 +401,38 @@ export default function App() {
             <h2>Bienvenue 👋</h2>
             <p>Suis tes candidatures en Kanban, reçois des rappels de relance et mesure ce qui marche.</p>
             <div className="welcome-actions">
-              <button className="btn primary" onClick={() => setForm({ mode: 'new', draft: emptyDraft() })}>Ajouter ma première candidature</button>
-              <button className="btn" onClick={() => store.importMany(demoApplications())}>Charger des exemples</button>
+              <button className="btn primary" onClick={() => setForm({ mode: 'new', draft: emptyDraft() })}>
+                Ajouter ma première candidature
+              </button>
+              <button className="btn" onClick={() => store.importMany(demoApplications())}>
+                Charger des exemples
+              </button>
             </div>
           </div>
-        ) : view === 'kanban' && (
-          <KanbanBoard
-            apps={visible}
-            columns={columns}
-            followUpDays={settings.followUpDays}
-            onMove={store.move}
-            onEdit={(app) => setForm({ mode: 'edit', app })}
-            onFollowUp={store.followUp}
-            onAdd={(status) => setForm({ mode: 'new', draft: { ...emptyDraft(), status } })}
-            onLetter={(app) => {
-              setLetterAppId(app.id)
-              setView('letter')
-            }}
-          />
+        ) : (
+          view === 'kanban' && (
+            <KanbanBoard
+              apps={visible}
+              columns={columns}
+              followUpDays={settings.followUpDays}
+              onMove={store.move}
+              onEdit={(app) => setForm({ mode: 'edit', app })}
+              onFollowUp={store.followUp}
+              onAdd={(status) => setForm({ mode: 'new', draft: { ...emptyDraft(), status } })}
+              onLetter={(app) => {
+                setLetterAppId(app.id)
+                setView('letter')
+              }}
+            />
+          )
         )}
         {view === 'list' && store.apps.length > 0 && (
-          <ListView apps={visible} followUpDays={settings.followUpDays} onEdit={(app) => setForm({ mode: 'edit', app })} onMove={store.move} />
+          <ListView
+            apps={visible}
+            followUpDays={settings.followUpDays}
+            onEdit={(app) => setForm({ mode: 'edit', app })}
+            onMove={store.move}
+          />
         )}
         {view === 'map' && store.apps.length > 0 && (
           <Suspense fallback={<p className="hint">Chargement de la carte…</p>}>
@@ -369,7 +446,8 @@ export default function App() {
       </main>
 
       <footer className="site-footer">
-        © 2026 Estelle Boisserie · <a href="./legal/index.html">Informations légales</a> · Données enregistrées uniquement dans ce navigateur
+        © 2026 Estelle BOISSERIE · <a href="./legal/index.html">Informations légales</a> · Données enregistrées
+        uniquement dans ce navigateur
       </footer>
 
       {toast && (

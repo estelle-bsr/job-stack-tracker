@@ -41,7 +41,11 @@ interface DocState {
 const EMPTY_DOC: DocState = { raw: '', edited: null, phase: 'idle' }
 const DOCUMENT_LABEL: Record<DocKind, string> = { letter: 'Lettre de motivation', cv: 'CV adapté' }
 const TARGET_LABEL: Record<GenTarget, string> = { letter: '✉️ La lettre', cv: '📄 Le CV', both: '✉️ + 📄 Les deux' }
-const GENERATE_LABEL: Record<GenTarget, string> = { letter: 'la lettre', cv: 'le CV adapté', both: 'la lettre et le CV' }
+const GENERATE_LABEL: Record<GenTarget, string> = {
+  letter: 'la lettre',
+  cv: 'le CV adapté',
+  both: 'la lettre et le CV',
+}
 const MILLISECONDS_PER_SECOND = 1000
 const SECONDS_PER_MINUTE = 60
 const PERCENT = 100
@@ -71,7 +75,9 @@ const formatTimer = (seconds: number): string =>
  * @returns "42 s" or "1 min 5 s".
  */
 const formatDuration = (seconds: number): string =>
-  seconds < SECONDS_PER_MINUTE ? `${seconds} s` : `${Math.floor(seconds / SECONDS_PER_MINUTE)} min ${seconds % SECONDS_PER_MINUTE} s`
+  seconds < SECONDS_PER_MINUTE
+    ? `${seconds} s`
+    : `${Math.floor(seconds / SECONDS_PER_MINUTE)} min ${seconds % SECONDS_PER_MINUTE} s`
 
 /**
  * Copies text to the clipboard, with a fallback for browsers that refuse the modern API.
@@ -155,7 +161,8 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
   const shown = output || (doc.phase === 'idle' ? saved : '')
   const busy = running !== null
   const chatSite = CHAT_SITES.find((site) => site.id === engine.chatSite) ?? CHAT_SITES[0]
-  const cloud = engine.engine === 'chat' ? null : (CLOUD_PROVIDERS.find((provider) => provider.id === engine.engine) ?? null)
+  const cloud =
+    engine.engine === 'chat' ? null : (CLOUD_PROVIDERS.find((provider) => provider.id === engine.engine) ?? null)
   const missing = missingInputs({ kind: target, cv: profile.cvText, template: profile.template, job })
   if (cloud && !loadKey(cloud.id).key) missing.push(`ta clé ${cloud.name} (étape 3)`)
 
@@ -171,8 +178,9 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
    * @param documentKind - Letter or CV.
    * @param change - Computes the new state from the current one.
    */
-  const updateDoc = (documentKind: DocKind, change: (current: DocState) => DocState) =>
+  const updateDoc = (documentKind: DocKind, change: (current: DocState) => DocState) => {
     setDocs((all) => ({ ...all, [documentKind]: change(all[documentKind]) }))
+  }
 
   /**
    * @returns The messages for the current profile, offer and options.
@@ -238,7 +246,13 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
     const controller = new AbortController()
     abortController.current = controller
     const kinds = documentsOf(target)
-    const updateAll = (change: (current: DocState) => DocState) => kinds.forEach((documentKind) => updateDoc(documentKind, change))
+    /**
+     * Updates every requested document.
+     * @param change - Computes the new state from the current one.
+     */
+    const updateAll = (change: (current: DocState) => DocState) => {
+      kinds.forEach((documentKind) => updateDoc(documentKind, change))
+    }
     const requestMessages = messages()
     startedAt.current = Date.now()
     setElapsedSeconds(0)
@@ -246,6 +260,10 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
     setInfo('')
     updateAll(() => ({ raw: '', edited: null, phase: 'waiting' }))
     let receivedText = false
+    /**
+     * Adds a streamed piece of text to the requested documents.
+     * @param text - Text received from the service.
+     */
     const appendText = (text: string) => {
       receivedText = true
       updateAll((current) => ({ ...current, raw: current.raw + text, phase: 'streaming' }))
@@ -253,12 +271,20 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
     try {
       const model = engine.cloudModel[cloud.id]
       if (!model) throw new Error(`Clique sur « Vérifier » à côté de ta clé ${cloud.name} pour choisir un modèle.`)
-      const result = await generateInCloud(cloud.id, loadKey(cloud.id).key, model, requestMessages, appendText, controller.signal)
+      const result = await generateInCloud(
+        cloud.id,
+        loadKey(cloud.id).key,
+        model,
+        requestMessages,
+        appendText,
+        controller.signal,
+      )
       if (controller.signal.aborted) {
         updateAll((current) => ({ ...current, phase: receivedText ? 'done' : 'idle' }))
         return
       }
-      if (!receivedText) throw new Error("Le modèle n'a produit aucun texte. Réessaie, ou choisis un autre modèle ou moteur.")
+      if (!receivedText)
+        throw new Error("Le modèle n'a produit aucun texte. Réessaie, ou choisis un autre modèle ou moteur.")
       const seconds = Math.round((Date.now() - startedAt.current) / MILLISECONDS_PER_SECOND)
       updateAll((current) => ({ ...current, phase: 'done' }))
       setInfo(
@@ -285,11 +311,17 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
     printDocument(kind, shown, `${title} ${job.company || ''}`.trim())
       .then(({ scale, overflow }) => {
         if (overflow) {
-          setError(`${subject} est trop long pour une page, même avec le texte réduit : le bas est coupé. Raccourcis-le (bouton « Modifier ») puis réimprime.`)
+          setError(
+            `${subject} est trop long pour une page, même avec le texte réduit : le bas est coupé. Raccourcis-le (bouton « Modifier ») puis réimprime.`,
+          )
         } else if (scale < 1) {
-          setInfo(`${subject} dépassait une page : le texte a été réduit à ${Math.round(scale * PERCENT)} % pour tenir sur une seule. Raccourcis-le si c'est trop petit.`)
+          setInfo(
+            `${subject} dépassait une page : le texte a été réduit à ${Math.round(scale * PERCENT)} % pour tenir sur une seule. Raccourcis-le si c'est trop petit.`,
+          )
         } else {
-          setInfo(`${subject} tient sur une page. Pour un PDF, choisis « Enregistrer au format PDF » comme destination.`)
+          setInfo(
+            `${subject} tient sur une page. Pour un PDF, choisis « Enregistrer au format PDF » comme destination.`,
+          )
         }
       })
       .catch((printError) => setError(`Impression impossible : ${(printError as Error).message}`))
@@ -299,7 +331,9 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
   const saveToApplication = () => {
     if (!app) return
     const kinds = target === 'both' ? documentsOf('both').filter((documentKind) => documentText(documentKind)) : [kind]
-    kinds.forEach((documentKind) => onSave(app.id, documentKind, documentKind === kind ? output : documentText(documentKind)))
+    kinds.forEach((documentKind) =>
+      onSave(app.id, documentKind, documentKind === kind ? output : documentText(documentKind)),
+    )
     const names = kinds.map((documentKind) => DOCUMENT_LABEL[documentKind]).join(' et ')
     setInfo(`${names} enregistré${kinds.length > 1 ? 's' : '(e)'} dans la fiche ${app.company}.`)
   }
@@ -310,20 +344,26 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
     <div className="letter-layout">
       <div className="letter-inputs">
         <section className="panel">
-          <h3>1 · Mon profil <span className="muted-small">enregistré uniquement dans ce navigateur</span></h3>
+          <h3>
+            1 · Mon profil <span className="muted-small">enregistré uniquement dans ce navigateur</span>
+          </h3>
           <label className="drop">
-            <input type="file" accept="application/pdf" onChange={(event) => void importCvPdf(event.target.files?.[0])} />
-            <span>📄 {profile.cvFileName ? `${profile.cvFileName} — importer un autre PDF` : 'Importer mon CV (PDF)'}</span>
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(event) => void importCvPdf(event.target.files?.[0])}
+            />
+            <span>
+              📄 {profile.cvFileName ? `${profile.cvFileName} — importer un autre PDF` : 'Importer mon CV (PDF)'}
+            </span>
           </label>
           {pdfStatus && <p className="hint">{pdfStatus}</p>}
           <p className="muted-small">
-            Ton CV est nécessaire. La lettre modèle est facultative : si tu n'as jamais écrit de lettre, l'IA en rédigera une à
-            partir de ton CV.
+            Ton CV est nécessaire. La lettre modèle est facultative : si tu n'as jamais écrit de lettre, l'IA en
+            rédigera une à partir de ton CV.
           </p>
           <label className="field">
-            <span>
-              Texte du CV *
-            </span>
+            <span>Texte du CV *</span>
             <textarea
               rows={6}
               placeholder="Importe ton PDF ci-dessus (le texte est extrait sur ton ordinateur), ou colle ici le texte de ton CV…"
@@ -346,7 +386,11 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
 
         <section className="panel">
           <h3>2 · L'offre</h3>
-          <select value={selectedId ?? ''} onChange={(event) => onSelect(event.target.value || null)} aria-label="Candidature">
+          <select
+            value={selectedId ?? ''}
+            onChange={(event) => onSelect(event.target.value || null)}
+            aria-label="Candidature"
+          >
             <option value="">— Saisie manuelle —</option>
             {sortedApps.map((application) => (
               <option key={application.id} value={application.id}>
@@ -357,20 +401,36 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
           </select>
           {!app && (
             <div className="grid2 compact">
-              <input placeholder="Entreprise" value={manualJob.company} onChange={(event) => setManualJob({ ...manualJob, company: event.target.value })} />
-              <input placeholder="Poste" value={manualJob.position} onChange={(event) => setManualJob({ ...manualJob, position: event.target.value })} />
+              <input
+                placeholder="Entreprise"
+                value={manualJob.company}
+                onChange={(event) => setManualJob({ ...manualJob, company: event.target.value })}
+              />
+              <input
+                placeholder="Poste"
+                value={manualJob.position}
+                onChange={(event) => setManualJob({ ...manualJob, position: event.target.value })}
+              />
             </div>
           )}
           <label className="field">
             <span>
               Annonce{' '}
-              {app && <span className="muted-small">{app.description ? '— reprise de la fiche' : '— enregistrée dans la fiche dès que tu la colles'}</span>}
+              {app && (
+                <span className="muted-small">
+                  {app.description ? '— reprise de la fiche' : '— enregistrée dans la fiche dès que tu la colles'}
+                </span>
+              )}
             </span>
             <textarea
               rows={6}
               placeholder="Colle ici le texte de l'annonce (missions, profil recherché…)"
               value={description}
-              onChange={(event) => (app ? onDescription(app.id, event.target.value) : setManualJob({ ...manualJob, description: event.target.value }))}
+              onChange={(event) =>
+                app
+                  ? onDescription(app.id, event.target.value)
+                  : setManualJob({ ...manualJob, description: event.target.value })
+              }
             />
           </label>
           {app && !app.description && (
@@ -392,7 +452,10 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
           <div className="grid2 compact">
             <label className="field">
               Ton (lettre)
-              <select value={options.tone} onChange={(event) => setOptions({ ...options, tone: event.target.value as AiOptions['tone'] })}>
+              <select
+                value={options.tone}
+                onChange={(event) => setOptions({ ...options, tone: event.target.value as AiOptions['tone'] })}
+              >
                 <option value="formel">Formel</option>
                 <option value="dynamique">Dynamique</option>
                 <option value="sobre">Sobre</option>
@@ -400,7 +463,10 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
             </label>
             <label className="field">
               Langue
-              <select value={options.language} onChange={(event) => setOptions({ ...options, language: event.target.value as AiOptions['language'] })}>
+              <select
+                value={options.language}
+                onChange={(event) => setOptions({ ...options, language: event.target.value as AiOptions['language'] })}
+              >
                 <option value="fr">Français</option>
                 <option value="en">Anglais</option>
               </select>
@@ -416,7 +482,12 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
           </label>
         </section>
 
-        <EnginePicker value={engine} onChange={setEngine} disabled={busy} onKeyChange={() => setKeyVersion((version) => version + 1)} />
+        <EnginePicker
+          value={engine}
+          onChange={setEngine}
+          disabled={busy}
+          onKeyChange={() => setKeyVersion((version) => version + 1)}
+        />
       </div>
 
       <section className="panel letter-output">
@@ -441,19 +512,33 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
           </div>
           <div className="actions">
             {kind === 'cv' && shown && (
-              <button className="btn ghost" onClick={() => setCvView(cvView === 'preview' ? 'edit' : 'preview')} disabled={busy}>
+              <button
+                className="btn ghost"
+                onClick={() => setCvView(cvView === 'preview' ? 'edit' : 'preview')}
+                disabled={busy}
+              >
                 {cvView === 'preview' ? 'Modifier' : 'Aperçu'}
               </button>
             )}
             <button
               className="btn ghost"
               disabled={!shown || busy}
-              onClick={() => void copyText(shown).then((copied) => (copied ? setInfo('Copié dans le presse-papiers.') : setError('Copie impossible : sélectionne le texte et copie-le à la main.')))}
+              onClick={() =>
+                void copyText(shown).then((copied) =>
+                  copied
+                    ? setInfo('Copié dans le presse-papiers.')
+                    : setError('Copie impossible : sélectionne le texte et copie-le à la main.'),
+                )
+              }
             >
               Copier
             </button>
             {kind === 'letter' && (
-              <button className="btn ghost" disabled={!shown || busy} onClick={() => download(`lettre-${fileSlug}.txt`, shown, 'text/plain;charset=utf-8')}>
+              <button
+                className="btn ghost"
+                disabled={!shown || busy}
+                onClick={() => download(`lettre-${fileSlug}.txt`, shown, 'text/plain;charset=utf-8')}
+              >
                 .txt
               </button>
             )}
@@ -466,11 +551,7 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
               PDF / Imprimer
             </button>
             {app && (
-              <button
-                className="btn"
-                disabled={!output || busy}
-                onClick={saveToApplication}
-              >
+              <button className="btn" disabled={!output || busy} onClick={saveToApplication}>
                 {target === 'both' ? 'Enregistrer les deux dans la fiche' : 'Enregistrer dans la fiche'}
               </button>
             )}
@@ -485,7 +566,9 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
                 <select
                   aria-label="Mon IA"
                   value={engine.chatSite}
-                  onChange={(event) => setEngine({ ...engine, chatSite: event.target.value as EngineSettings['chatSite'] })}
+                  onChange={(event) =>
+                    setEngine({ ...engine, chatSite: event.target.value as EngineSettings['chatSite'] })
+                  }
                 >
                   {CHAT_SITES.map((site) => (
                     <option key={site.id} value={site.id}>
@@ -496,7 +579,12 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
                 <button className="btn primary" disabled={missing.length > 0} onClick={() => void copyPrompt(chatSite)}>
                   Copier et ouvrir {chatSite.name} ↗
                 </button>
-                <button className="btn ghost" disabled={missing.length > 0} onClick={() => void copyPrompt()} title="Pour une autre IA que celles de la liste">
+                <button
+                  className="btn ghost"
+                  disabled={missing.length > 0}
+                  onClick={() => void copyPrompt()}
+                  title="Pour une autre IA que celles de la liste"
+                >
                   Copier seulement
                 </button>
               </div>
@@ -511,15 +599,21 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
             </div>
             <label className="chat-step">
               <strong>2. Colle ici la réponse de l'IA</strong>
-              <span className="hint">Dans ton IA, clique sur « Copier » en haut du bloc de réponse, puis colle ici (Ctrl+V).</span>
+              <span className="hint">
+                Dans ton IA, clique sur « Copier » en haut du bloc de réponse, puis colle ici (Ctrl+V).
+              </span>
               <textarea
                 rows={3}
                 placeholder="Colle la réponse complète ici…"
                 value={docs[documentsOf(target)[0]].raw}
                 onChange={(event) => {
                   const raw = event.target.value
-                  documentsOf(target).forEach((documentKind) => updateDoc(documentKind, () => ({ raw, edited: null, phase: raw.trim() ? 'done' : 'idle' })))
-                  setInfo(raw.trim() ? 'Réponse mise en forme ci-dessous. Relis attentivement : une IA peut se tromper.' : '')
+                  documentsOf(target).forEach((documentKind) =>
+                    updateDoc(documentKind, () => ({ raw, edited: null, phase: raw.trim() ? 'done' : 'idle' })),
+                  )
+                  setInfo(
+                    raw.trim() ? 'Réponse mise en forme ci-dessous. Relis attentivement : une IA peut se tromper.' : '',
+                  )
                 }}
               />
             </label>
@@ -536,7 +630,9 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
               </button>
             )}
             {!running && missing.length > 0 && <span className="hint">Il manque : {missing.join(', ')}.</span>}
-            {running && !documentsOf(target).includes(running) && <span className="hint">Génération du document « {DOCUMENT_LABEL[running]} » en cours…</span>}
+            {running && !documentsOf(target).includes(running) && (
+              <span className="hint">Génération du document « {DOCUMENT_LABEL[running]} » en cours…</span>
+            )}
           </div>
         )}
 
@@ -559,7 +655,9 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
         {error && <p className="alert">{error}</p>}
         {info && !error && <p className="info">{info}</p>}
 
-        {doc.phase === 'waiting' && <p className="thinking">L'IA lit ton CV et l'annonce… ({formatTimer(elapsedSeconds)})</p>}
+        {doc.phase === 'waiting' && (
+          <p className="thinking">L'IA lit ton CV et l'annonce… ({formatTimer(elapsedSeconds)})</p>
+        )}
 
         {doc.phase !== 'waiting' &&
           (shown ? (
@@ -581,11 +679,10 @@ export function AiAssistant({ apps, selectedId, onSelect, onSave, onDescription 
             </>
           ) : (
             <div className="placeholder">
-              <p>
-                Renseigne ton profil et une offre, choisis ton IA, puis suis les étapes ci-dessus.
-              </p>
+              <p>Renseigne ton profil et une offre, choisis ton IA, puis suis les étapes ci-dessus.</p>
               <p className="muted-small">
-                L'IA a pour consigne de ne rien inventer et de garder ton style, mais relis toujours le résultat avant de l'envoyer.
+                L'IA a pour consigne de ne rien inventer et de garder ton style, mais relis toujours le résultat avant
+                de l'envoyer.
               </p>
             </div>
           ))}

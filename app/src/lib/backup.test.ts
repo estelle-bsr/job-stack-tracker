@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { needsReminder, REMIND_DAYS, type BackupState } from './backup'
 
-const base: BackupState = { lastBackupAt: null, lastChangeAt: null, snoozedUntil: null, autoFileName: null, persistAsked: false }
+const base: BackupState = {
+  lastBackupAt: null,
+  lastChangeAt: null,
+  snoozedUntil: null,
+  autoFileName: null,
+  persistAsked: false,
+}
 const now = new Date('2026-12-19T12:00:00Z')
 const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString()
 

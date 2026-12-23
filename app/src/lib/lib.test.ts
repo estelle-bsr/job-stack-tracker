@@ -40,7 +40,10 @@ describe('follow-ups', () => {
   })
 
   it('resets the counter after a follow-up', () => {
-    const application = markFollowedUp(makeApplication({ status: 'sent', appliedAt: '2026-11-01' }), dateAt('2026-11-12'))
+    const application = markFollowedUp(
+      makeApplication({ status: 'sent', appliedAt: '2026-11-01' }),
+      dateAt('2026-11-12'),
+    )
     expect(application.status).toBe('follow_up')
     expect(followUpInfo(application, 10, dateAt('2026-11-13'))?.days).toBe(1)
   })
@@ -52,8 +55,16 @@ describe('follow-ups', () => {
 
 describe('stats', () => {
   it('computes rates and response delay', () => {
-    const interviewed = withStatus(makeApplication({ status: 'sent', appliedAt: '2026-11-01', source: 'LinkedIn' }), 'interview', dateAt('2026-11-07'))
-    const rejected = withStatus(makeApplication({ status: 'sent', appliedAt: '2026-11-01', source: 'LinkedIn' }), 'rejected', dateAt('2026-11-11'))
+    const interviewed = withStatus(
+      makeApplication({ status: 'sent', appliedAt: '2026-11-01', source: 'LinkedIn' }),
+      'interview',
+      dateAt('2026-11-07'),
+    )
+    const rejected = withStatus(
+      makeApplication({ status: 'sent', appliedAt: '2026-11-01', source: 'LinkedIn' }),
+      'rejected',
+      dateAt('2026-11-11'),
+    )
     const waiting = makeApplication({ status: 'sent', appliedAt: '2026-11-02', source: 'Indeed' })
     const notSent = makeApplication({ status: 'to_send' })
     const stats = computeStats([interviewed, rejected, waiting, notSent], dateAt('2026-11-20'))
@@ -75,12 +86,23 @@ describe('import / export', () => {
 
   it('round-trips CSV (quotes, semicolons, line breaks)', () => {
     const imported = fromCSV(toCSV(applications))
-    expect(imported[0]).toMatchObject({ company: 'Acme', notes: applications[0].notes, status: 'sent', appliedAt: '2026-11-03' })
+    expect(imported[0]).toMatchObject({
+      company: 'Acme',
+      notes: applications[0].notes,
+      status: 'sent',
+      appliedAt: '2026-11-03',
+    })
   })
 
   it('reads a comma-separated CSV', () => {
-    expect(parseCSV('a,b\n"x, y",z')).toEqual([['a', 'b'], ['x, y', 'z']])
-    expect(fromCSV('company,position,status\nFoo,Bar,Entretien')[0]).toMatchObject({ company: 'Foo', status: 'interview' })
+    expect(parseCSV('a,b\n"x, y",z')).toEqual([
+      ['a', 'b'],
+      ['x, y', 'z'],
+    ])
+    expect(fromCSV('company,position,status\nFoo,Bar,Entretien')[0]).toMatchObject({
+      company: 'Foo',
+      status: 'interview',
+    })
   })
 })
 
@@ -101,7 +123,9 @@ describe('security', () => {
 
 describe('incoming offer from the extension', () => {
   it('reads the offer and validates contract and status', () => {
-    const incoming = parseIncomingOffer('?add=1&company=Acme&position=Dev&contract=Hacker&status=sent&save=1&url=javascript:x')
+    const incoming = parseIncomingOffer(
+      '?add=1&company=Acme&position=Dev&contract=Hacker&status=sent&save=1&url=javascript:x',
+    )
     expect(incoming?.draft).toMatchObject({ company: 'Acme', position: 'Dev', contract: 'CDI', status: 'sent' })
     expect(incoming?.save).toBe(true)
     expect(createApplication(incoming!.draft).url).toBe('')

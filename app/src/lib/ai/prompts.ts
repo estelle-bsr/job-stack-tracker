@@ -130,7 +130,7 @@ ${CV_RULES}
 Format de réponse, exactement (la lettre en texte brut, puis le CV en Markdown simple) :
 ${LETTER_FORMAT}
 ${CV_FORMAT}
-${notesFormat("ce que tu as adapté dans la lettre et mis en avant dans le CV, les champs entre crochets à compléter")}`
+${notesFormat('ce que tu as adapté dans la lettre et mis en avant dans le CV, les champs entre crochets à compléter')}`
 }
 
 const TONES = {

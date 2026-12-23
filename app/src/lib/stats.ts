@@ -93,7 +93,13 @@ export function computeStats(applications: Application[], now = new Date(), week
 
   const sources = new Map<string, SourceStats>()
   for (const application of sentApplications) {
-    const entry = sources.get(application.source) ?? { source: application.source, sent: 0, responded: 0, interviews: 0, responseRate: 0 }
+    const entry = sources.get(application.source) ?? {
+      source: application.source,
+      sent: 0,
+      responded: 0,
+      interviews: 0,
+      responseRate: 0,
+    }
     entry.sent++
     if (hasReached(application, RESPONSE_STATUSES)) entry.responded++
     if (hasReached(application, INTERVIEW_OR_BETTER)) entry.interviews++
@@ -123,7 +129,9 @@ export function computeStats(applications: Application[], now = new Date(), week
     offers: sentApplications.filter((application) => hasReached(application, ['offer'])).length,
     responseRate: ratio(respondedApplications.length, sentApplications.length),
     interviewRate: ratio(interviewApplications.length, sentApplications.length),
-    averageResponseDays: responseDelays.length ? responseDelays.reduce((sum, delay) => sum + delay, 0) / responseDelays.length : null,
+    averageResponseDays: responseDelays.length
+      ? responseDelays.reduce((sum, delay) => sum + delay, 0) / responseDelays.length
+      : null,
     byStatus,
     bySource,
     weekly,

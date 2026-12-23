@@ -41,7 +41,9 @@ export function CvPreview({ markdown }: { markdown: string }) {
     if (listItems.length) {
       blocks.push(
         <ul key={blocks.length}>
-          {listItems.map((item, index) => <li key={index}>{renderInline(item)}</li>)}
+          {listItems.map((item, index) => (
+            <li key={index}>{renderInline(item)}</li>
+          ))}
         </ul>,
       )
     }

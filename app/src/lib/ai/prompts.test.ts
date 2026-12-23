@@ -11,7 +11,10 @@ const input: PromptInput = {
 
 describe('missingInputs', () => {
   it('always requires the CV and the job ad', () => {
-    expect(missingInputs({ ...input, cv: '', job: { ...input.job, description: '' } })).toEqual(['ton CV', "le texte de l'annonce"])
+    expect(missingInputs({ ...input, cv: '', job: { ...input.job, description: '' } })).toEqual([
+      'ton CV',
+      "le texte de l'annonce",
+    ])
     expect(missingInputs({ ...input, kind: 'both', cv: '' })).toEqual(['ton CV'])
   })
 

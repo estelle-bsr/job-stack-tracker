@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createApplication, markFollowedUp, setDescription, setDocument, setGeo, updateApplication, withStatus } from './applications'
+import {
+  createApplication,
+  markFollowedUp,
+  setDescription,
+  setDocument,
+  setGeo,
+  updateApplication,
+  withStatus,
+} from './applications'
 import { localRepository, type ApplicationRepository } from './storage'
 import type { Application, ApplicationDraft, Geo, Status } from './types'
 
@@ -26,7 +34,10 @@ export function useApplications(repository: ApplicationRepository = localReposit
 
   // Another tab (or the browser extension) changed the data.
   useEffect(() => {
-    const reload = () => void repositoryRef.current.load().then(setApplications)
+    /** Reloads the applications saved by another tab. */
+    const reload = () => {
+      void repositoryRef.current.load().then(setApplications)
+    }
     window.addEventListener('storage', reload)
     return () => window.removeEventListener('storage', reload)
   }, [])
@@ -48,18 +59,28 @@ export function useApplications(repository: ApplicationRepository = localReposit
       (id: string, draft: ApplicationDraft) => updateOne(id, (application) => updateApplication(application, draft)),
       [updateOne],
     ),
-    move: useCallback((id: string, status: Status) => updateOne(id, (application) => withStatus(application, status)), [updateOne]),
-    followUp: useCallback((id: string) => updateOne(id, markFollowedUp), [updateOne]),
-    saveDocument: useCallback(
-      (id: string, kind: 'letter' | 'cv', text: string) => updateOne(id, (application) => setDocument(application, kind, text)),
+    move: useCallback(
+      (id: string, status: Status) => updateOne(id, (application) => withStatus(application, status)),
       [updateOne],
     ),
-    saveGeo: useCallback((id: string, geo: Geo | null) => updateOne(id, (application) => setGeo(application, geo)), [updateOne]),
+    followUp: useCallback((id: string) => updateOne(id, markFollowedUp), [updateOne]),
+    saveDocument: useCallback(
+      (id: string, kind: 'letter' | 'cv', text: string) =>
+        updateOne(id, (application) => setDocument(application, kind, text)),
+      [updateOne],
+    ),
+    saveGeo: useCallback(
+      (id: string, geo: Geo | null) => updateOne(id, (application) => setGeo(application, geo)),
+      [updateOne],
+    ),
     saveDescription: useCallback(
       (id: string, text: string) => updateOne(id, (application) => setDescription(application, text)),
       [updateOne],
     ),
-    remove: useCallback((id: string) => setApplications((list) => list.filter((application) => application.id !== id)), []),
+    remove: useCallback(
+      (id: string) => setApplications((list) => list.filter((application) => application.id !== id)),
+      [],
+    ),
     importMany: useCallback((incoming: Application[]) => {
       setApplications((list) => {
         const byId = new Map(list.map((application) => [application.id, application]))

@@ -41,7 +41,12 @@ const FORMULA_TRIGGER = /^[=+\-@\t\r]/
  * @returns Indented JSON with format metadata.
  */
 export function toJSON(applications: Application[]): string {
-  const payload = { app: EXPORT_APP_NAME, version: EXPORT_FORMAT_VERSION, exportedAt: new Date().toISOString(), applications }
+  const payload = {
+    app: EXPORT_APP_NAME,
+    version: EXPORT_FORMAT_VERSION,
+    exportedAt: new Date().toISOString(),
+    applications,
+  }
   return JSON.stringify(payload, null, JSON_INDENT)
 }
 
@@ -55,7 +60,9 @@ export function fromJSON(text: string): Application[] {
   const data = JSON.parse(text)
   const list: unknown = Array.isArray(data) ? data : data?.applications
   if (!Array.isArray(list)) throw new Error('Format JSON non reconnu')
-  return list.map((entry) => normalizeApplication(entry)).filter((application): application is Application => application !== null)
+  return list
+    .map((entry) => normalizeApplication(entry))
+    .filter((application): application is Application => application !== null)
 }
 
 /* ---------- CSV ---------- */
@@ -144,7 +151,9 @@ export function fromCSV(text: string): Application[] {
   if (!header) return []
   const fields = header.map((title) => {
     const normalizedTitle = title.trim().toLowerCase()
-    return CSV_COLUMNS.find(([field, label]) => field.toLowerCase() === normalizedTitle || label.toLowerCase() === normalizedTitle)?.[0]
+    return CSV_COLUMNS.find(
+      ([field, label]) => field.toLowerCase() === normalizedTitle || label.toLowerCase() === normalizedTitle,
+    )?.[0]
   })
   return rows
     .map((cells) => {

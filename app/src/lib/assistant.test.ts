@@ -3,13 +3,19 @@ import { CHAT_SITES, chatUrl, MAX_PREFILL_URL, parseOutput } from './assistant'
 
 describe('parseOutput', () => {
   it('splits letter and notes', () => {
-    const result = parseOutput('<lettre>\nBonjour,\n\nCordialement\n</lettre>\n<notes>\n- Ajouter [Nom]\n- Pas de Docker dans le CV\n</notes>', 'letter')
+    const result = parseOutput(
+      '<lettre>\nBonjour,\n\nCordialement\n</lettre>\n<notes>\n- Ajouter [Nom]\n- Pas de Docker dans le CV\n</notes>',
+      'letter',
+    )
     expect(result.body).toBe('Bonjour,\n\nCordialement')
     expect(result.notes).toEqual(['Ajouter [Nom]', 'Pas de Docker dans le CV'])
   })
 
   it('reads the CV', () => {
-    expect(parseOutput('<cv>\n# Ana Dupont\n## Profil\n</cv><notes>- ok</notes>', 'cv')).toEqual({ body: '# Ana Dupont\n## Profil', notes: ['ok'] })
+    expect(parseOutput('<cv>\n# Ana Dupont\n## Profil\n</cv><notes>- ok</notes>', 'cv')).toEqual({
+      body: '# Ana Dupont\n## Profil',
+      notes: ['ok'],
+    })
   })
 
   it('handles a partial answer while streaming', () => {
@@ -20,7 +26,10 @@ describe('parseOutput', () => {
   })
 
   it('tolerates format deviations of small models', () => {
-    expect(parseOutput('Madame, Monsieur\n<notes>- x</notes>', 'letter')).toEqual({ body: 'Madame, Monsieur', notes: ['x'] })
+    expect(parseOutput('Madame, Monsieur\n<notes>- x</notes>', 'letter')).toEqual({
+      body: 'Madame, Monsieur',
+      notes: ['x'],
+    })
     expect(parseOutput('<cv>\n```markdown\n# Ana\n```\n</cv>', 'cv').body).toBe('# Ana')
   })
 
@@ -41,7 +50,10 @@ describe('chatUrl', () => {
     expect(result.url).toBe('https://chatgpt.com/?q=' + encodeURIComponent('Écris une lettre & un CV'))
   })
   it('opens the site empty when the request is too long or not supported', () => {
-    expect(chatUrl(site('chatgpt'), 'x'.repeat(MAX_PREFILL_URL))).toEqual({ url: 'https://chatgpt.com/', prefilled: false })
+    expect(chatUrl(site('chatgpt'), 'x'.repeat(MAX_PREFILL_URL))).toEqual({
+      url: 'https://chatgpt.com/',
+      prefilled: false,
+    })
     expect(chatUrl(site('gemini'), 'court')).toEqual({ url: 'https://gemini.google.com/app', prefilled: false })
   })
 })

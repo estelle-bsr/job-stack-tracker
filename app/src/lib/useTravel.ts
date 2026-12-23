@@ -78,6 +78,10 @@ export function useTravel(applications: Application[], onGeo: (id: string, geo: 
     let active = true
     const placed = applications.filter((application) => application.geo && geoIsFresh(application))
 
+    /**
+     * Computes and stores the car and walking routes to one offer.
+     * @param application - Placed offer.
+     */
     const computeRoutes = async (application: Application) => {
       const destination = application.geo as Geo
       const info: TravelInfo = {}
@@ -93,6 +97,7 @@ export function useTravel(applications: Application[], onGeo: (id: string, geo: 
     }
 
     const queue = [...placed]
+    /** Computes routes for queued offers, one at a time, until the queue is empty. */
     const runWorker = async () => {
       for (let next = queue.shift(); next && active; next = queue.shift()) await computeRoutes(next)
     }
@@ -120,7 +125,9 @@ export function useTravel(applications: Application[], onGeo: (id: string, geo: 
     try {
       const position = await geocode(trimmed)
       if (!position) {
-        setHomeStatus('Adresse introuvable : vérifie-la (numéro, rue, code postal, ville). Seules les adresses en France sont prises en charge.')
+        setHomeStatus(
+          'Adresse introuvable : vérifie-la (numéro, rue, code postal, ville). Seules les adresses en France sont prises en charge.',
+        )
         return
       }
       const updated = { address: trimmed, geo: position }

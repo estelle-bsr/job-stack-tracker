@@ -36,7 +36,9 @@ export function ApplicationCard({ app, followUpDays, onEdit, onFollowUp, onLette
     >
       <div className="card-top">
         <strong className="company">{app.company}</strong>
-        <button className="icon-btn" onClick={onEdit} aria-label={`Modifier ${app.company}`}>✎</button>
+        <button className="icon-btn" onClick={onEdit} aria-label={`Modifier ${app.company}`}>
+          ✎
+        </button>
       </div>
       <div className="position">{app.position}</div>
       <div className="tags">
@@ -52,20 +54,28 @@ export function ApplicationCard({ app, followUpDays, onEdit, onFollowUp, onLette
           <button
             className={`icon-btn ${hasDocuments ? 'has-letter' : ''}`}
             onClick={onLetter}
-            title={hasDocuments ? 'Lettre / CV enregistrés — ouvrir l’assistant IA' : 'Générer lettre et CV adaptés (assistant IA)'}
+            title={
+              hasDocuments
+                ? 'Lettre / CV enregistrés — ouvrir l’assistant IA'
+                : 'Générer lettre et CV adaptés (assistant IA)'
+            }
             aria-label={`Assistant IA pour ${app.company}`}
           >
             ✨
           </button>
           {app.url && (
-            <a href={app.url} target="_blank" rel="noreferrer" className="link" aria-label="Voir l'offre">↗</a>
+            <a href={app.url} target="_blank" rel="noreferrer" className="link" aria-label="Voir l'offre">
+              ↗
+            </a>
           )}
         </span>
       </div>
       {followUp?.due && (
         <div className="followup">
           <span>⏰ Pas de réponse depuis {followUp.days} j</span>
-          <button className="btn tiny" onClick={onFollowUp}>J'ai relancé</button>
+          <button className="btn tiny" onClick={onFollowUp}>
+            J'ai relancé
+          </button>
         </div>
       )}
     </article>

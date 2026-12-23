@@ -25,7 +25,6 @@ const ENGINE_CARDS: { id: EngineId; icon: string; title: string; badges: string[
  * @returns The engine panel.
  */
 export function EnginePicker({ value, onChange, disabled, onKeyChange }: Props) {
-
   return (
     <section className="panel">
       <h3>3 · Quelle IA utiliser ?</h3>
@@ -33,25 +32,26 @@ export function EnginePicker({ value, onChange, disabled, onKeyChange }: Props) 
       <details className="explain">
         <summary>Pourquoi ce choix ? Lequel prendre ?</summary>
         <p>
-          Ce site est gratuit : il n'a <strong>pas de serveur</strong> et ne paie aucune IA. Il prépare tout le travail (la
-          demande à l'IA, avec ton CV, ta lettre modèle, l'annonce et des consignes précises : ne rien inventer, garder ton
-          style…) et te laisse choisir quelle IA l'exécute.
+          Ce site est gratuit : il n'a <strong>pas de serveur</strong> et ne paie aucune IA. Il prépare tout le travail
+          (la demande à l'IA, avec ton CV, ta lettre modèle, l'annonce et des consignes précises : ne rien inventer,
+          garder ton style…) et te laisse choisir quelle IA l'exécute.
         </p>
         <p>
           <strong>💬 Ton IA habituelle</strong> (ChatGPT, Claude, Gemini, Le Chat, Copilot, DeepSeek, Perplexity… ou
-          n'importe quelle autre) — le plus simple : rien à configurer, ça marche avec ton compte, gratuit ou payant. Tu cliques sur « Copier et ouvrir », tu colles la demande dans ton IA (Ctrl+V), puis tu
-          recopies sa réponse ici. L'appli la met en forme (lettre, CV, points à vérifier).
+          n'importe quelle autre) — le plus simple : rien à configurer, ça marche avec ton compte, gratuit ou payant. Tu
+          cliques sur « Copier et ouvrir », tu colles la demande dans ton IA (Ctrl+V), puis tu recopies sa réponse ici.
+          L'appli la met en forme (lettre, CV, points à vérifier).
         </p>
         <p>
-          <strong>⚡ Automatique avec une clé gratuite</strong> — Groq, Google Gemini, Mistral, Cerebras ou OpenRouter : la lettre s'écrit directement ici,
-          en quelques secondes, sans copier-coller. Il faut une fois créer un compte gratuit chez eux et coller ici une{' '}
-          <em>clé d'API</em> (un code personnel qui autorise ce site à utiliser ton quota gratuit). Les quotas gratuits sont
-          limités (demandes par minute et par jour). Claude, ChatGPT et Perplexity n'offrent pas de clé gratuite : utilise-les
-          en copier-coller.
+          <strong>⚡ Automatique avec une clé gratuite</strong> — Groq, Google Gemini, Mistral, Cerebras ou OpenRouter :
+          la lettre s'écrit directement ici, en quelques secondes, sans copier-coller. Il faut une fois créer un compte
+          gratuit chez eux et coller ici une <em>clé d'API</em> (un code personnel qui autorise ce site à utiliser ton
+          quota gratuit). Les quotas gratuits sont limités (demandes par minute et par jour). Claude, ChatGPT et
+          Perplexity n'offrent pas de clé gratuite : utilise-les en copier-coller.
         </p>
         <p className="muted-small">
-          Dans les deux cas, ton CV et l'annonce sont envoyés à l'IA choisie : consulte ses conditions (les offres gratuites
-          peuvent servir à améliorer les modèles). Tu peux retirer ton adresse et ton téléphone du CV avant.
+          Dans les deux cas, ton CV et l'annonce sont envoyés à l'IA choisie : consulte ses conditions (les offres
+          gratuites peuvent servir à améliorer les modèles). Tu peux retirer ton adresse et ton téléphone du CV avant.
         </p>
       </details>
 
@@ -80,11 +80,18 @@ export function EnginePicker({ value, onChange, disabled, onKeyChange }: Props) 
 
       {value.engine === 'chat' ? (
         <p className="muted-small">
-          Rien à configurer. Remplis ton profil et l'offre, puis utilise les boutons à droite : <strong>1.</strong> copier la
-          demande et ouvrir ton IA, <strong>2.</strong> coller sa réponse.
+          Rien à configurer. Remplis ton profil et l'offre, puis utilise les boutons à droite : <strong>1.</strong>{' '}
+          copier la demande et ouvrir ton IA, <strong>2.</strong> coller sa réponse.
         </p>
       ) : (
-        <CloudSettings key={value.engine} id={value.engine} value={value} onChange={onChange} disabled={disabled} onKeyChange={onKeyChange} />
+        <CloudSettings
+          key={value.engine}
+          id={value.engine}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          onKeyChange={onKeyChange}
+        />
       )}
     </section>
   )
@@ -114,7 +121,8 @@ function CloudSettings({ id, value, onChange, disabled, onKeyChange }: Props & {
     try {
       const result = await listCloudModels(id, keyToCheck.trim())
       setModels(result.models)
-      if (!result.models.includes(model)) onChange({ ...value, cloudModel: { ...value.cloudModel, [id]: result.recommended } })
+      if (!result.models.includes(model))
+        onChange({ ...value, cloudModel: { ...value.cloudModel, [id]: result.recommended } })
       setStatus({ kind: 'ok', text: `✓ Clé valide — ${result.models.length} modèle(s) disponible(s).` })
     } catch (error) {
       setModels(null)
@@ -177,7 +185,12 @@ function CloudSettings({ id, value, onChange, disabled, onKeyChange }: Props & {
             onBlur={() => void verify()}
             disabled={disabled}
           />
-          <button className="btn ghost" type="button" onClick={() => setKeyVisible(!keyVisible)} aria-label={keyVisible ? 'Masquer la clé' : 'Afficher la clé'}>
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={() => setKeyVisible(!keyVisible)}
+            aria-label={keyVisible ? 'Masquer la clé' : 'Afficher la clé'}
+          >
             {keyVisible ? '🙈' : '👁'}
           </button>
           <button className="btn" type="button" onClick={() => void verify()} disabled={!key.trim() || disabled}>
@@ -185,31 +198,46 @@ function CloudSettings({ id, value, onChange, disabled, onKeyChange }: Props & {
           </button>
         </span>
       </label>
-      {prefixWarning && <p className="hint warn-text">Cette clé ne commence pas par « {provider.keyPrefix} » : vérifie que tu as copié la bonne.</p>}
-      {status && <p className={status.kind === 'error' ? 'alert' : status.kind === 'ok' ? 'ok-line' : 'hint'}>{status.text}</p>}
+      {prefixWarning && (
+        <p className="hint warn-text">
+          Cette clé ne commence pas par « {provider.keyPrefix} » : vérifie que tu as copié la bonne.
+        </p>
+      )}
+      {status && (
+        <p className={status.kind === 'error' ? 'alert' : status.kind === 'ok' ? 'ok-line' : 'hint'}>{status.text}</p>
+      )}
 
       <label className="check-line">
         <input type="checkbox" checked={remember} onChange={(event) => updateKey(key, event.target.checked)} />
-        Retenir la clé sur cet appareil <span className="muted-small">(à éviter sur un ordinateur partagé ; sinon elle est oubliée à la fermeture de l'onglet)</span>
+        Retenir la clé sur cet appareil{' '}
+        <span className="muted-small">
+          (à éviter sur un ordinateur partagé ; sinon elle est oubliée à la fermeture de l'onglet)
+        </span>
       </label>
 
       {models && (
         <label className="field">
           Modèle
-          <select value={model} onChange={(event) => onChange({ ...value, cloudModel: { ...value.cloudModel, [id]: event.target.value } })} disabled={disabled}>
+          <select
+            value={model}
+            onChange={(event) => onChange({ ...value, cloudModel: { ...value.cloudModel, [id]: event.target.value } })}
+            disabled={disabled}
+          >
             {models.map((modelId) => (
               <option key={modelId} value={modelId}>
                 {modelId}
               </option>
             ))}
           </select>
-          <span className="hint">Le modèle recommandé est présélectionné. Si le quota d'un modèle est épuisé, essaie-en un autre.</span>
+          <span className="hint">
+            Le modèle recommandé est présélectionné. Si le quota d'un modèle est épuisé, essaie-en un autre.
+          </span>
         </label>
       )}
 
       <p className="muted-small">
-        🔒 Ta clé reste dans ton navigateur et n'est envoyée qu'à {provider.name}, directement : ce site n'a pas de serveur et ne
-        la voit jamais. Tu peux la supprimer à tout moment sur la page des clés {provider.name}.
+        🔒 Ta clé reste dans ton navigateur et n'est envoyée qu'à {provider.name}, directement : ce site n'a pas de
+        serveur et ne la voit jamais. Tu peux la supprimer à tout moment sur la page des clés {provider.name}.
       </p>
     </div>
   )

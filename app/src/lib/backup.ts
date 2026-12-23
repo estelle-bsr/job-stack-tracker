@@ -27,7 +27,13 @@ export interface BackupState {
   persistAsked: boolean
 }
 
-const EMPTY_STATE: BackupState = { lastBackupAt: null, lastChangeAt: null, snoozedUntil: null, autoFileName: null, persistAsked: false }
+const EMPTY_STATE: BackupState = {
+  lastBackupAt: null,
+  lastChangeAt: null,
+  snoozedUntil: null,
+  autoFileName: null,
+  persistAsked: false,
+}
 
 /**
  * Reads the backup state.
@@ -69,7 +75,8 @@ export function needsReminder(state: BackupState, applicationCount: number, now 
  * @param now - Reference date (defaults to now).
  * @returns The ISO date-time until which a postponed reminder stays hidden.
  */
-export const snoozeDate = (now = new Date()): string => new Date(now.getTime() + SNOOZE_DAYS * MILLISECONDS_PER_DAY).toISOString()
+export const snoozeDate = (now = new Date()): string =>
+  new Date(now.getTime() + SNOOZE_DAYS * MILLISECONDS_PER_DAY).toISOString()
 
 /**
  * Describes how long ago something happened.
@@ -128,7 +135,8 @@ const READ_WRITE = { mode: 'readwrite' } as const
 /**
  * @returns The browser's save-file picker, if it has one.
  */
-const savePicker = (): SaveFilePicker | undefined => (window as unknown as { showSaveFilePicker?: SaveFilePicker }).showSaveFilePicker
+const savePicker = (): SaveFilePicker | undefined =>
+  (window as unknown as { showSaveFilePicker?: SaveFilePicker }).showSaveFilePicker
 
 /**
  * @returns False in Firefox, Safari, mobile browsers, and outside a secure context (https or localhost).
@@ -171,8 +179,10 @@ export const loadHandle = (): Promise<FileHandle | undefined> =>
 
 /**
  * Forgets the backup file (the file itself is kept on disk).
+ * @returns Resolves once forgotten (errors are ignored).
  */
-export const forgetHandle = (): Promise<unknown> => runInStore('readwrite', (store) => store.delete(HANDLE_KEY)).catch(() => undefined)
+export const forgetHandle = (): Promise<unknown> =>
+  runInStore('readwrite', (store) => store.delete(HANDLE_KEY)).catch(() => undefined)
 
 /**
  * Lets the user choose the backup file; must be called from a click.

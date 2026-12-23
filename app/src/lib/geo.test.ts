@@ -3,7 +3,9 @@ import { straightLineDistanceKm, formatMinutes, geoQuery } from './geo'
 
 describe('geoQuery', () => {
   it('uses the address when given, else the city', () => {
-    expect(geoQuery({ address: '12 rue de la Paix, 75002 Paris', location: 'Paris' })).toBe('12 rue de la Paix, 75002 Paris')
+    expect(geoQuery({ address: '12 rue de la Paix, 75002 Paris', location: 'Paris' })).toBe(
+      '12 rue de la Paix, 75002 Paris',
+    )
     expect(geoQuery({ address: '', location: 'Lyon (télétravail)' })).toBe('Lyon')
     expect(geoQuery({ address: '', location: 'Nantes, Rennes' })).toBe('Nantes')
   })

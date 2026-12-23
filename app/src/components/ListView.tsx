@@ -22,8 +22,14 @@ export function ListView({ apps, followUpDays, onEdit, onMove }: Props) {
   const [sort, setSort] = useState<{ key: SortKey; direction: SortDirection }>({ key: 'updatedAt', direction: -1 })
 
   const rows = useMemo(() => {
+    /**
+     * @param application - Row to sort.
+     * @returns The value compared for the chosen column.
+     */
     const sortValue = (application: Application) =>
-      sort.key === 'status' ? STATUSES.findIndex((status) => status.id === application.status) : (application[sort.key] ?? '')
+      sort.key === 'status'
+        ? STATUSES.findIndex((status) => status.id === application.status)
+        : (application[sort.key] ?? '')
     return [...apps].sort((first, second) => {
       const firstValue = sortValue(first)
       const secondValue = sortValue(second)
@@ -42,7 +48,9 @@ export function ListView({ apps, followUpDays, onEdit, onMove }: Props) {
     <th>
       <button
         className="sort"
-        onClick={() => setSort((current) => ({ key, direction: current.key === key ? (-current.direction as SortDirection) : 1 }))}
+        onClick={() =>
+          setSort((current) => ({ key, direction: current.key === key ? (-current.direction as SortDirection) : 1 }))
+        }
       >
         {label} {sort.key === key ? (sort.direction === 1 ? '▲' : '▼') : ''}
       </button>
@@ -71,10 +79,14 @@ export function ListView({ apps, followUpDays, onEdit, onMove }: Props) {
             const followUp = followUpInfo(application, followUpDays)
             return (
               <tr key={application.id}>
-                <td><strong>{application.company}</strong></td>
+                <td>
+                  <strong>{application.company}</strong>
+                </td>
                 <td>
                   {application.url ? (
-                    <a href={application.url} target="_blank" rel="noreferrer">{application.position}</a>
+                    <a href={application.url} target="_blank" rel="noreferrer">
+                      {application.position}
+                    </a>
                   ) : (
                     application.position
                   )}
@@ -89,13 +101,25 @@ export function ListView({ apps, followUpDays, onEdit, onMove }: Props) {
                     onChange={(event) => onMove(application.id, event.target.value as Status)}
                     aria-label={`Statut de ${application.company}`}
                   >
-                    {STATUSES.map((status) => <option key={status.id} value={status.id}>{status.label}</option>)}
+                    {STATUSES.map((status) => (
+                      <option key={status.id} value={status.id}>
+                        {status.label}
+                      </option>
+                    ))}
                   </select>
                 </td>
                 <td>{formatDate(application.appliedAt)}</td>
-                <td>{followUp ? <span className={followUp.due ? 'badge warn' : 'badge'}>{followUp.days} j</span> : '—'}</td>
                 <td>
-                  <button className="icon-btn" onClick={() => onEdit(application)} aria-label={`Modifier ${application.company}`}>✎</button>
+                  {followUp ? <span className={followUp.due ? 'badge warn' : 'badge'}>{followUp.days} j</span> : '—'}
+                </td>
+                <td>
+                  <button
+                    className="icon-btn"
+                    onClick={() => onEdit(application)}
+                    aria-label={`Modifier ${application.company}`}
+                  >
+                    ✎
+                  </button>
                 </td>
               </tr>
             )

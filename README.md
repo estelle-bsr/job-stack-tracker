@@ -1,53 +1,111 @@
 # Job & Stack Tracker
 
-Tableau de bord personnel pour suivre ses candidatures (stage, alternance, CDI…) : Kanban en glisser-déposer,
-relances automatiques, carte des offres avec temps de trajet, comparateur, statistiques, et un assistant IA
-gratuit qui adapte lettre de motivation et CV à chaque annonce. Une extension Chrome enregistre une offre en un clic.
+[![Vérifications](https://github.com/estelle-bsr/job-stack-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/estelle-bsr/job-stack-tracker/actions/workflows/ci.yml)
 
-Sans compte ni serveur : les données restent dans le navigateur de l'utilisateur.
+**▶ Démo en ligne : [estelle-bsr.github.io/job-stack-tracker](https://estelle-bsr.github.io/job-stack-tracker/?demo)** (des candidatures d'exemple se chargent automatiquement)
 
-**Stack :** React 19 · TypeScript · Vite · Vitest · Leaflet · pdf.js — sans bibliothèque d'interface.
+**Tableau de bord pour suivre ses candidatures** (stage, alternance, CDI…). Chaque candidature avance dans un Kanban, les relances sont signalées au bon moment, les offres se comparent côte à côte et se situent sur une carte avec le temps de trajet. Un assistant IA gratuit adapte la lettre de motivation et le CV à chaque annonce, et une extension Chrome enregistre une offre en un clic.
 
-## Démarrage rapide
+Projet personnel de portfolio, réalisé par Estelle BOISSERIE. Code protégé, **tous droits réservés** (voir [Licence et mentions légales](#licence-et-mentions-légales)).
 
-Prérequis : [Node.js](https://nodejs.org) 20.19 ou plus récent.
+![Kanban des candidatures](docs/screenshots/kanban.png)
+
+## Ce que fait l'application
+
+| Page             | Contenu                                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kanban**       | Les candidatures par étape (À envoyer → Envoyée → Relance → Entretien → Offre / Refusé), en **glisser-déposer**, avec les **relances à faire** |
+| **Liste**        | Toutes les candidatures dans un tableau triable, avec changement de statut en ligne                                                            |
+| **Carte**        | Les offres placées d'après leur adresse, avec le **temps de trajet en voiture et à pied** depuis votre adresse                                 |
+| **Comparer**     | Jusqu'à 4 offres côte à côte : contrat, durée, début, salaire, télétravail, trajet, avantages                                                  |
+| **Statistiques** | Taux de réponse et d'entretien, délai moyen de réponse, envois par semaine, **sources qui marchent le mieux**                                  |
+| **Assistant IA** | **Lettre de motivation** et **CV d'une page** adaptés à l'annonce, sans rien inventer, exportables en PDF                                      |
+
+| Liste                                              | Carte                                            | Comparer                                   |
+| -------------------------------------------------- | ------------------------------------------------ | ------------------------------------------ |
+| ![Liste](docs/screenshots/liste.png)               | ![Carte](docs/screenshots/carte.png)             | ![Comparer](docs/screenshots/comparer.png) |
+| **Statistiques**                                   | **Assistant IA : lettre**                        | **Assistant IA : CV**                      |
+| ![Statistiques](docs/screenshots/statistiques.png) | ![Lettre](docs/screenshots/assistant-lettre.png) | ![CV](docs/screenshots/assistant-cv.png)   |
+
+## Pensé pour la recherche d'emploi
+
+- **Aucun compte, aucun serveur** : les candidatures restent dans le navigateur de la personne qui les saisit.
+- **Relances automatiques** : un badge « Pas de réponse depuis X jours » apparaît après le délai choisi ; « J'ai relancé » remet le compteur à zéro.
+- **Rien n'est deviné** : adresse, salaire, durée ou avantages sont recopiés de l'annonce ; s'ils n'y figurent pas, la mention « non précisé » s'affiche.
+- **Deux façons gratuites d'utiliser l'IA** : avec son IA habituelle (ChatGPT, Claude, Gemini, Le Chat…) en copier-coller, ou avec une clé gratuite (Groq, Gemini, Mistral, Cerebras, OpenRouter).
+- **Données protégées** : rappel de sauvegarde, export JSON et CSV, et sauvegarde automatique dans un fichier (Chrome, Edge).
+- **Extension Chrome** : enregistre l'offre de l'onglet courant (LinkedIn, Welcome to the Jungle, Indeed, France Travail…) et repère les doublons.
+- **Thème clair et sombre** automatiques, utilisable sur téléphone.
+
+| Fiche d'une candidature                   | Sauvegarde                                     | Thème sombre                           | Extension Chrome                             |
+| ----------------------------------------- | ---------------------------------------------- | -------------------------------------- | -------------------------------------------- |
+| ![Fiche](docs/screenshots/formulaire.png) | ![Sauvegarde](docs/screenshots/sauvegarde.png) | ![Sombre](docs/screenshots/sombre.png) | ![Extension](docs/screenshots/extension.png) |
+
+## Essayer l'application
+
+Le plus simple : ouvrir la **[démo en ligne](https://estelle-bsr.github.io/job-stack-tracker/?demo)**. Pour la lancer sur votre machine :
+
+**Prérequis** : [Node.js](https://nodejs.org) 22.12 ou plus récent (npm est inclus). Aucune clé d'API, aucun compte.
 
 ```bash
-cd app
-npm install
-npm run dev        # http://localhost:5173  — ajouter /?demo pour des données d'exemple
+git clone https://github.com/estelle-bsr/job-stack-tracker.git
+cd job-stack-tracker/app
+npm install     # installe les bibliothèques listées dans package.json
+npm run dev     # lance l'application sur http://localhost:5173
 ```
 
-**En ligne : https://estelle-bsr.github.io/job-stack-tracker/** — publication automatique sur GitHub Pages à chaque push sur `main`
-(mise en place : [documentation technique](docs/TECHNIQUE.md#publier-sur-github-pages)).
+Ajoutez `/?demo` à l'adresse pour charger des candidatures d'exemple (si le tracker est vide).
+
+### Commandes disponibles
+
+Toutes se lancent depuis le dossier `app/`. Elles sont déclarées dans `package.json` (section `scripts`), l'équivalent d'un Makefile pour un projet JavaScript.
+
+| Commande               | Rôle                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `npm install`          | Installe les bibliothèques (une seule fois, puis après chaque mise à jour de `package.json`)             |
+| `npm run dev`          | Lance l'application en développement, avec rechargement automatique                                      |
+| `npm run build`        | Vérifie le typage et produit le site final dans `dist/`                                                  |
+| `npm run preview`      | Sert le site final de `dist/` en local, pour le tester tel qu'il sera publié                             |
+| `npm test`             | Lance les tests automatisés une fois                                                                     |
+| `npm run test:watch`   | Relance les tests à chaque modification                                                                  |
+| `npm run lint`         | Analyse le code : erreurs et documentation incohérente                                                   |
+| `npm run lint:docs`    | Vérifie que chaque fonction a sa documentation                                                           |
+| `npm run lint:unused`  | Détecte le code mort : fichiers, exports et dépendances inutilisés                                       |
+| `npm run format`       | Met en forme tout le code automatiquement                                                                |
+| `npm run format:check` | Vérifie la mise en forme sans rien modifier                                                              |
+| `npm run check`        | **Lance toutes les vérifications** (mise en forme, analyses, tests, build) : à faire avant chaque commit |
+
+**À tester :**
+
+- **Glisser une carte** d'une colonne à l'autre du Kanban.
+- Sur **Carte**, saisir une adresse de départ à Lyon pour voir les temps de trajet.
+- Sur **Assistant IA**, choisir « Atelier Nimbus » : une lettre et un CV d'exemple sont déjà enregistrés ; essayer **PDF / Imprimer**.
+- Ouvrir **Sauvegarde** et télécharger une sauvegarde, puis la réimporter avec **Importer**.
 
 ## Documentation
 
-| Pour qui | Document |
-| --- | --- |
-| Utilisatrices et utilisateurs | [Guide d'utilisation](docs/GUIDE.md) |
-| Développeuses et développeurs | [Documentation technique](docs/TECHNIQUE.md) |
-| Extension Chrome | [extension/README.md](extension/README.md) |
-| Données personnelles | [Confidentialité](docs/CONFIDENTIALITE.md) |
-| Limites de responsabilité | [Avertissements](docs/AVERTISSEMENTS.md) |
-| Mentions légales | [Mentions légales](docs/MENTIONS-LEGALES.md) (aussi sur le site, pied de page) |
+| Pour…                                    | Document                                             |
+| ---------------------------------------- | ---------------------------------------------------- |
+| Utiliser le tracker au quotidien         | [docs/GUIDE.md](docs/GUIDE.md)                       |
+| Installer et utiliser l'extension Chrome | [extension/README.md](extension/README.md)           |
+| Comprendre l'identité visuelle           | [docs/CHARTE-GRAPHIQUE.md](docs/CHARTE-GRAPHIQUE.md) |
+| Connaître le cadre juridique             | [docs/LEGAL.md](docs/LEGAL.md)                       |
+| Reprendre ou faire évoluer le code       | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)         |
+| Contribuer en respectant les règles      | [CONTRIBUTING.md](CONTRIBUTING.md)                   |
+| Voir toutes les sources et bibliothèques | [CREDITS.md](CREDITS.md)                             |
 
-## Fonctionnalités
+## Technologies
 
-- **Suivi des candidatures** : Kanban (À envoyer → Envoyée → Relance → Entretien → Offre / Refusé), liste triable,
-  recherche, filtres par statut et par contrat, historique des statuts.
-- **Relances** : badge « Pas de réponse depuis X jours » (seuil réglable) et bouton « J'ai relancé ».
-- **Détails de l'offre** (adresse, salaire, durée, début, télétravail, avantages) recopiés de l'annonce, jamais devinés.
-- **Carte** des offres et temps de trajet en voiture et à pied depuis son adresse (services publics de l'IGN).
-- **Comparateur** de 2 à 4 offres côte à côte.
-- **Statistiques** : taux de réponse et d'entretien, délai moyen de réponse, envois par semaine, meilleures sources.
-- **Assistant IA** : lettre de motivation et CV d'une page adaptés à l'annonce, exportables en PDF ;
-  avec son IA habituelle (copier-coller) ou une clé gratuite (Groq, Gemini, Mistral, Cerebras, OpenRouter).
-- **Sauvegarde** : export JSON / CSV, rappel de sauvegarde, sauvegarde automatique dans un fichier (Chrome, Edge).
-- **Extension Chrome** : enregistre l'offre de l'onglet courant (LinkedIn, Welcome to the Jungle, Indeed, France Travail…).
-- Thème clair / sombre automatique, adapté au mobile, raccourcis clavier.
+React 19 et TypeScript, Vite, Leaflet, pdf.js, CSS avec une charte graphique centralisée, sans bibliothèque d'interface. L'extension est en JavaScript (Manifest V3), sans étape de build. La qualité est vérifiée par 42 tests automatisés (Vitest), oxlint, Prettier, knip et un contrôle de documentation : `npm run check` lance tout.
 
-## Licence
+Services utilisés : Géoplateforme de l'IGN (carte, adresses, itinéraires) et, au choix de la personne, un fournisseur d'IA. Détails et conditions dans [CREDITS.md](CREDITS.md).
 
-© 2026 Estelle Boisserie — tous droits réservés, voir [LICENSE](LICENSE).
-Composants de tiers : voir [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+## Licence et mentions légales
+
+© 2026 Estelle BOISSERIE. **Tous droits réservés** ([LICENSE](LICENSE)) :
+
+- ✅ utiliser la [version en ligne](https://estelle-bsr.github.io/job-stack-tracker/) pour suivre ses propres candidatures, et consulter le code ;
+- ❌ **copier, modifier, redistribuer ou réutiliser le code** est interdit sans accord écrit d'Estelle BOISSERIE ;
+- 📌 les bibliothèques, polices et données de tiers restent soumises à leurs propres licences.
+
+Données personnelles : **aucune n'est collectée par l'éditeur**, tout reste dans le navigateur. Mentions légales, confidentialité et limites : voir [docs/LEGAL.md](docs/LEGAL.md), aussi consultables dans l'application (lien « Informations légales » en bas de page). Les bibliothèques et données restent la propriété de leurs auteurs : [CREDITS.md](CREDITS.md).

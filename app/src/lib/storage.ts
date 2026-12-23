@@ -18,15 +18,24 @@ const DEFAULT_FOLLOW_UP_DAYS = 10
 
 /** Repository backed by the browser's localStorage. */
 export const localRepository: ApplicationRepository = {
+  /**
+   * @returns Saved applications; invalid entries are skipped.
+   */
   async load() {
     try {
       const stored: unknown = JSON.parse(localStorage.getItem(APPLICATIONS_KEY) ?? '[]')
       if (!Array.isArray(stored)) return []
-      return stored.map((entry) => normalizeApplication(entry)).filter((application): application is Application => application !== null)
+      return stored
+        .map((entry) => normalizeApplication(entry))
+        .filter((application): application is Application => application !== null)
     } catch {
       return []
     }
   },
+  /**
+   * Saves all applications.
+   * @param applications - Applications to save.
+   */
   async save(applications) {
     localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(applications))
   },

@@ -48,7 +48,11 @@ const NO_ROUTE_SORT_OFFSET = 1_000_000
  * @param text - Text content.
  * @returns The element.
  */
-function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className?: string, text?: string): HTMLElementTagNameMap[Tag] {
+function element<Tag extends keyof HTMLElementTagNameMap>(
+  tag: Tag,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[Tag] {
   const created = document.createElement(tag)
   if (className) created.className = className
   if (text) created.textContent = text
@@ -63,7 +67,12 @@ function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className?: 
  * @param travelInfo - Computed routes, if any.
  * @returns The popup content.
  */
-function offerPopup(application: Application, position: Geo, home: Geo | null, travelInfo: TravelInfo | undefined): HTMLElement {
+function offerPopup(
+  application: Application,
+  position: Geo,
+  home: Geo | null,
+  travelInfo: TravelInfo | undefined,
+): HTMLElement {
   const popup = element('div')
   popup.append(
     element('strong', undefined, application.company),
@@ -72,7 +81,8 @@ function offerPopup(application: Application, position: Geo, home: Geo | null, t
     element('div', undefined, `📍 ${position.label} (${PRECISION_LABEL[position.precision]})`),
   )
   if (home) {
-    if (travelInfo?.car) popup.append(element('div', undefined, `🚗 ${formatMinutes(travelInfo.car.minutes)} (${travelInfo.car.km} km)`))
+    if (travelInfo?.car)
+      popup.append(element('div', undefined, `🚗 ${formatMinutes(travelInfo.car.minutes)} (${travelInfo.car.km} km)`))
     if (travelInfo?.pedestrian && travelInfo.pedestrian.minutes <= MAX_WALKING_MINUTES_SHOWN) {
       popup.append(element('div', undefined, `🚶 ${formatMinutes(travelInfo.pedestrian.minutes)}`))
     }
@@ -89,7 +99,6 @@ function offerPopup(application: Application, position: Geo, home: Geo | null, t
   popup.append(element('div'), editButton)
   return popup
 }
-
 
 /**
  * Map page: offers placed from their address, routes from the starting address.
@@ -113,6 +122,10 @@ export default function MapView({ apps, onGeo, onEdit }: Props) {
   const placed = useMemo(() => apps.filter((application) => application.geo && geoIsFresh(application)), [apps])
   const unplaced = apps.filter((application) => !placed.includes(application))
   const sortedByTravelTime = useMemo(() => {
+    /**
+     * @param application - Placed offer.
+     * @returns Car travel time, or a large value plus the distance when no route is known yet.
+     */
     const sortValue = (application: Application) =>
       travels[application.id]?.car?.minutes ??
       NO_ROUTE_SORT_OFFSET + (home.geo ? straightLineDistanceKm(home.geo, application.geo as Geo) : 0)
@@ -127,7 +140,10 @@ export default function MapView({ apps, onGeo, onEdit }: Props) {
     L.tileLayer(TILE_URL, { maxZoom: TILE_MAX_ZOOM, attribution: TILE_ATTRIBUTION }).addTo(createdMap)
     markerLayer.current = L.layerGroup().addTo(createdMap)
     map.current = createdMap
-    // "Voir la fiche" buttons inside popups.
+    /**
+     * Opens the application whose "Voir la fiche" button was clicked in a popup.
+     * @param event - Click inside the map.
+     */
     const openFromPopup = (event: MouseEvent) => {
       const id = (event.target as HTMLElement).closest<HTMLElement>('[data-edit]')?.dataset.edit
       const application = id ? applicationsRef.current.find((candidate) => candidate.id === id) : undefined
@@ -222,13 +238,19 @@ export default function MapView({ apps, onGeo, onEdit }: Props) {
             Mon adresse de départ <span className="muted-small">(domicile, école…)</span>
           </span>
           <span className="key-row">
-            <input value={homeInput} placeholder="ex. 5 place Bellecour, 69002 Lyon" onChange={(event) => setHomeInput(event.target.value)} />
-            <button className="btn" type="submit">OK</button>
+            <input
+              value={homeInput}
+              placeholder="ex. 5 place Bellecour, 69002 Lyon"
+              onChange={(event) => setHomeInput(event.target.value)}
+            />
+            <button className="btn" type="submit">
+              OK
+            </button>
           </span>
           {homeStatus && <span className="hint">{homeStatus}</span>}
           <span className="muted-small">
-            Enregistrée uniquement dans ce navigateur. Pour placer les adresses et calculer les trajets, elles sont envoyées
-            au service public et gratuit de l'IGN.
+            Enregistrée uniquement dans ce navigateur. Pour placer les adresses et calculer les trajets, elles sont
+            envoyées au service public et gratuit de l'IGN.
           </span>
         </form>
 
@@ -250,7 +272,13 @@ export default function MapView({ apps, onGeo, onEdit }: Props) {
                     </span>
                   </span>
                   <span className="map-item-trip">
-                    {!home.geo ? '' : travelInfo?.car ? `🚗 ${formatMinutes(travelInfo.car.minutes)}` : travelInfo?.error ? '—' : '…'}
+                    {!home.geo
+                      ? ''
+                      : travelInfo?.car
+                        ? `🚗 ${formatMinutes(travelInfo.car.minutes)}`
+                        : travelInfo?.error
+                          ? '—'
+                          : '…'}
                     {travelInfo?.pedestrian && travelInfo.pedestrian.minutes <= MAX_WALKING_MINUTES_SHOWN ? (
                       <small>🚶 {formatMinutes(travelInfo.pedestrian.minutes)}</small>
                     ) : null}
@@ -265,8 +293,8 @@ export default function MapView({ apps, onGeo, onEdit }: Props) {
           <details className="explain">
             <summary>Pas sur la carte ({unplaced.length})</summary>
             <p className="muted-small">
-              On ne place une offre que si l'annonce indique une adresse ou une ville — rien n'est deviné. Ajoute l'adresse dans la
-              fiche si tu la connais.
+              On ne place une offre que si l'annonce indique une adresse ou une ville — rien n'est deviné. Ajoute
+              l'adresse dans la fiche si tu la connais.
             </p>
             <ul className="map-missing">
               {unplaced.map((application) => (
@@ -290,8 +318,8 @@ export default function MapView({ apps, onGeo, onEdit }: Props) {
       <div className="panel map-panel">
         <div ref={mapContainer} className="map" />
         <p className="muted-small map-legend">
-          ● position exacte · ◌ cercle pointillé : seule la ville est connue · couleur = statut · temps de trajet calculés par
-          l'IGN (voiture, à pied) ; transports en commun via Google Maps.
+          ● position exacte · ◌ cercle pointillé : seule la ville est connue · couleur = statut · temps de trajet
+          calculés par l'IGN (voiture, à pied) ; transports en commun via Google Maps.
         </p>
       </div>
     </div>

@@ -8,6 +8,11 @@ import type { Application, Geo } from './types'
 
 const GEOCODE_URL = 'https://data.geopf.fr/geocodage/search'
 const ROUTE_URL = 'https://data.geopf.fr/navigation/itineraire'
+/** HTTP status returned by the IGN services when too many requests arrive at once. */
+const TOO_MANY_REQUESTS = 429
+const MAX_ROUTE_ATTEMPTS = 4
+/** Pause before a new attempt: the delay the IGN announces (its Retry-After header is not readable from a web page). */
+const RETRY_DELAY_MS = 4000
 const TRANSIT_DIRECTIONS_URL = 'https://www.google.com/maps/dir/'
 
 /** Below this geocoding score (0–1), the match is too uncertain to be shown. */
@@ -42,7 +47,8 @@ export function geoQuery(application: Pick<Application, 'address' | 'location'>)
  * @param application - The offer.
  * @returns True if it does not need to be geocoded again.
  */
-export const geoIsFresh = (application: Application): boolean => !!application.geo && application.geo.query === geoQuery(application)
+export const geoIsFresh = (application: Application): boolean =>
+  !!application.geo && application.geo.query === geoQuery(application)
 
 interface GeocodeFeature {
   geometry: { coordinates: [longitude: number, latitude: number] }
@@ -76,6 +82,19 @@ export type TravelMode = 'car' | 'pedestrian'
 export interface Travel {
   minutes: number
   km: number
+}
+
+/**
+ * Fetches a URL, waiting and trying again while the service answers "too many requests".
+ * @param url - Address to fetch.
+ * @returns The last response received.
+ */
+async function fetchWithRetry(url: string): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url)
+    if (response.status !== TOO_MANY_REQUESTS || attempt >= MAX_ROUTE_ATTEMPTS) return response
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+  }
 }
 
 /**
@@ -130,7 +149,7 @@ export async function travel(from: Coordinates, to: Coordinates, mode: TravelMod
     timeUnit: 'minute',
     distanceUnit: 'kilometer',
   })
-  const response = await fetch(`${ROUTE_URL}?${params}`)
+  const response = await fetchWithRetry(`${ROUTE_URL}?${params}`)
   if (!response.ok) throw new Error(`Calcul d'itinéraire indisponible (erreur ${response.status}).`)
   const data = (await response.json()) as { duration?: number; distance?: number }
   if (typeof data.duration !== 'number' || typeof data.distance !== 'number') throw new Error('Itinéraire introuvable.')

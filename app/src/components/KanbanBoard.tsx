@@ -89,4 +89,3 @@ export function KanbanBoard({ apps, columns, followUpDays, onMove, onEdit, onFol
     </div>
   )
 }
-

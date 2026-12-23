@@ -23,7 +23,6 @@ const notSpecified = <span className="muted-small">non précisé</span>
  */
 const valueOrNotSpecified = (text: string): ReactNode => (text.trim() ? text : notSpecified)
 
-
 /**
  * Side-by-side comparison of up to four offers.
  * @param props - Applications and actions.
@@ -46,10 +45,12 @@ export function CompareView({ apps, onGeo, onEdit }: Props) {
    * Adds or removes an offer from the comparison.
    * @param id - Application id.
    */
-  const toggle = (id: string) =>
-    setPicked((current) =>
-      current.includes(id) ? current.filter((pickedId) => pickedId !== id) : current.length >= MAX_COMPARED ? current : [...current, id],
-    )
+  const toggle = (id: string) => {
+    setPicked((current) => {
+      if (current.includes(id)) return current.filter((pickedId) => pickedId !== id)
+      return current.length >= MAX_COMPARED ? current : [...current, id]
+    })
+  }
 
   // Shortest car trip, highlighted in the table.
   const carTimes = chosen
@@ -58,7 +59,14 @@ export function CompareView({ apps, onGeo, onEdit }: Props) {
   const bestCarMinutes = carTimes.length > 1 ? Math.min(...carTimes) : null
 
   const rows: [string, (application: Application) => ReactNode][] = [
-    ['Statut', (application) => <span className="tag status-tag" style={statusColorStyle(application.status)}>{statusLabel(application.status)}</span>],
+    [
+      'Statut',
+      (application) => (
+        <span className="tag status-tag" style={statusColorStyle(application.status)}>
+          {statusLabel(application.status)}
+        </span>
+      ),
+    ],
     ['Contrat', (application) => application.contract],
     ['Durée', (application) => valueOrNotSpecified(application.duration)],
     ['Début', (application) => valueOrNotSpecified(application.startDate)],
@@ -80,7 +88,8 @@ export function CompareView({ apps, onGeo, onEdit }: Props) {
       'Trajet',
       (application) => {
         if (!home.geo) return <span className="muted-small">indique ton adresse dans l'onglet Carte</span>
-        if (!application.geo) return application.address || application.location ? notSpecified : <span className="muted-small">—</span>
+        if (!application.geo)
+          return application.address || application.location ? notSpecified : <span className="muted-small">—</span>
         const travelInfo = travels[application.id]
         return (
           <>
@@ -122,8 +131,26 @@ export function CompareView({ apps, onGeo, onEdit }: Props) {
           notSpecified
         ),
     ],
-    ['Source', (application) => (application.url ? <a href={application.url} target="_blank" rel="noreferrer">{application.source} ↗</a> : application.source)],
-    ['Mes notes', (application) => (application.notes.trim() ? <span className="pre">{application.notes}</span> : <span className="muted-small">—</span>)],
+    [
+      'Source',
+      (application) =>
+        application.url ? (
+          <a href={application.url} target="_blank" rel="noreferrer">
+            {application.source} ↗
+          </a>
+        ) : (
+          application.source
+        ),
+    ],
+    [
+      'Mes notes',
+      (application) =>
+        application.notes.trim() ? (
+          <span className="pre">{application.notes}</span>
+        ) : (
+          <span className="muted-small">—</span>
+        ),
+    ],
   ]
 
   return (
@@ -179,8 +206,8 @@ export function CompareView({ apps, onGeo, onEdit }: Props) {
             </tbody>
           </table>
           <p className="muted-small">
-            Les détails viennent de l'annonce (extension ou « Compléter depuis l'annonce » dans la fiche) : « non précisé »
-            signifie que l'annonce ne le dit pas. Rien n'est deviné.
+            Les détails viennent de l'annonce (extension ou « Compléter depuis l'annonce » dans la fiche) : « non
+            précisé » signifie que l'annonce ne le dit pas. Rien n'est deviné.
           </p>
         </div>
       )}

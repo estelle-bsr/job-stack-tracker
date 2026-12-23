@@ -32,7 +32,12 @@ export const CHAT_SITES = [
   { id: 'lechat', name: 'Le Chat (Mistral)', url: 'https://chat.mistral.ai/chat', prefill: '' },
   { id: 'copilot', name: 'Microsoft Copilot', url: 'https://copilot.microsoft.com/', prefill: '' },
   { id: 'deepseek', name: 'DeepSeek', url: 'https://chat.deepseek.com/', prefill: '' },
-  { id: 'perplexity', name: 'Perplexity', url: 'https://www.perplexity.ai/', prefill: 'https://www.perplexity.ai/search?q=' },
+  {
+    id: 'perplexity',
+    name: 'Perplexity',
+    url: 'https://www.perplexity.ai/',
+    prefill: 'https://www.perplexity.ai/search?q=',
+  },
 ] as const
 
 type ChatSite = (typeof CHAT_SITES)[number]
@@ -93,7 +98,9 @@ export function loadEngineSettings(): EngineSettings {
   try {
     const stored = JSON.parse(localStorage.getItem(ENGINE_KEY) ?? '{}')
     const engine = ENGINE_IDS.includes(stored.engine) ? stored.engine : DEFAULT_ENGINE_SETTINGS.engine
-    const chatSite = CHAT_SITES.some((site) => site.id === stored.chatSite) ? stored.chatSite : DEFAULT_ENGINE_SETTINGS.chatSite
+    const chatSite = CHAT_SITES.some((site) => site.id === stored.chatSite)
+      ? stored.chatSite
+      : DEFAULT_ENGINE_SETTINGS.chatSite
     return { engine, chatSite, cloudModel: stored.cloudModel ?? {} }
   } catch {
     return DEFAULT_ENGINE_SETTINGS
@@ -123,11 +130,20 @@ export function parseOutput(raw: string, kind: DocKind): { body: string; notes: 
   const openIndex = raw.indexOf(`<${tag}>`)
   const closeIndex = raw.indexOf(`</${tag}>`)
   let body: string
-  const hasOtherDocument = Object.values(OUTPUT_TAG).some((otherTag) => otherTag !== tag && raw.includes(`<${otherTag}>`))
+  const hasOtherDocument = Object.values(OUTPUT_TAG).some(
+    (otherTag) => otherTag !== tag && raw.includes(`<${otherTag}>`),
+  )
   if (openIndex === -1) {
     // No tag yet: a tag being written, an answer holding only the other document ("both" request,
     // this one not written yet), or a model that forgot the tags.
-    body = hasOtherDocument || raw.replace(/^\s*```[a-z]*\s*/i, '').trimStart().startsWith('<') ? '' : raw.replace(/<notes>[\s\S]*$/, '')
+    body =
+      hasOtherDocument ||
+      raw
+        .replace(/^\s*```[a-z]*\s*/i, '')
+        .trimStart()
+        .startsWith('<')
+        ? ''
+        : raw.replace(/<notes>[\s\S]*$/, '')
   } else {
     body = raw.slice(openIndex + `<${tag}>`.length, closeIndex === -1 ? undefined : closeIndex)
   }
@@ -137,7 +153,12 @@ export function parseOutput(raw: string, kind: DocKind): { body: string; notes: 
 
   const notesOpen = raw.indexOf(NOTES_OPEN_TAG)
   const notesRaw =
-    notesOpen === -1 ? '' : raw.slice(notesOpen + NOTES_OPEN_TAG.length).replace(/<\/notes>[\s\S]*$/, '').replace(/<\/?[a-z]*$/i, '')
+    notesOpen === -1
+      ? ''
+      : raw
+          .slice(notesOpen + NOTES_OPEN_TAG.length)
+          .replace(/<\/notes>[\s\S]*$/, '')
+          .replace(/<\/?[a-z]*$/i, '')
   const notes = notesRaw
     .split('\n')
     .map((line) => line.replace(/^\s*[-•*]\s*/, '').trim())

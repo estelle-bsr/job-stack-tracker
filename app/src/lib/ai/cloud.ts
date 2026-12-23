@@ -166,7 +166,7 @@ async function request(url: string, init: RequestInit, provider: string): Promis
 /**
  * Reads a Server-Sent Events stream.
  * @param body - Response body.
- * @returns The content of each `data:` line, in order.
+ * @yields The content of each `data:` line, in order.
  */
 async function* readServerSentEvents(body: NonNullable<Response['body']>): AsyncGenerator<string> {
   const reader = body.pipeThrough(new TextDecoderStream()).getReader()
@@ -225,6 +225,10 @@ export async function listCloudModels(id: CloudId, key: string): Promise<{ model
       .map((model) => model.name.replace(/^models\//, ''))
       .filter((name) => /^gemini/.test(name) && !/embed|image|tts|audio|live|robotics|computer|aqa|learnlm/i.test(name))
     // Recommended: the latest stable "flash" model (fast and part of the free tier).
+    /**
+     * @param name - Gemini model name, e.g. "gemini-2.5-flash".
+     * @returns Its version number.
+     */
     const versionOf = (name: string) => parseFloat(name.replace(/^gemini-/, ''))
     const stableFlash = models
       .filter((name) => /flash/.test(name) && !/lite|preview|exp|\d{3,}$/.test(name))
@@ -243,23 +247,36 @@ export async function listCloudModels(id: CloudId, key: string): Promise<{ model
       .map((model) => model.id)
       .filter((name) => name.endsWith(':free') && !/toolcall|omni|vl:/i.test(name))
       .sort()
-    if (!models.length) throw new AiError('OpenRouter ne propose aucun modèle gratuit pour le moment. Choisis un autre service.')
-    return { models, recommended: pickPreferred(models, [/gemma.*31b/, /nemotron-3-ultra/, /llama.*70b/, /deepseek/, /gemma/]) }
+    if (!models.length)
+      throw new AiError('OpenRouter ne propose aucun modèle gratuit pour le moment. Choisis un autre service.')
+    return {
+      models,
+      recommended: pickPreferred(models, [/gemma.*31b/, /nemotron-3-ultra/, /llama.*70b/, /deepseek/, /gemma/]),
+    }
   }
 
   const response = await request(`${baseUrl}/models`, authorization, provider)
-  const data = (await response.json()) as { data?: { id: string; active?: boolean; capabilities?: { completion_chat?: boolean } }[] }
+  const data = (await response.json()) as {
+    data?: { id: string; active?: boolean; capabilities?: { completion_chat?: boolean } }[]
+  }
   const textModels = (data.data ?? [])
     .filter((model) => model.active !== false && model.capabilities?.completion_chat !== false)
     .map((model) => model.id)
     .filter(
       (name) =>
-        !/whisper|tts|guard|safeguard|orpheus|playai|compound|embed|ocr|moderation|codestral|devstral|voxtral|pixtral|transcribe/i.test(name),
+        !/whisper|tts|guard|safeguard|orpheus|playai|compound|embed|ocr|moderation|codestral|devstral|voxtral|pixtral|transcribe/i.test(
+          name,
+        ),
     )
   const models = [...new Set(textModels)].sort()
   const recommended =
     id === 'mistral'
-      ? pickPreferred(models, [/^mistral-medium-latest$/, /^mistral-small-latest$/, /^mistral-large-latest$/, /latest$/])
+      ? pickPreferred(models, [
+          /^mistral-medium-latest$/,
+          /^mistral-small-latest$/,
+          /^mistral-large-latest$/,
+          /latest$/,
+        ])
       : pickPreferred(models, [/gpt-oss-120b/, /llama-3\.3-70b/, /llama-4/, /qwen/, /llama/])
   return { models, recommended }
 }
@@ -295,7 +312,9 @@ export async function generateInCloud(
         signal,
         headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: messages.find((message) => message.role === 'system')?.content ?? '' }] },
+          systemInstruction: {
+            parts: [{ text: messages.find((message) => message.role === 'system')?.content ?? '' }],
+          },
           contents: messages
             .filter((message) => message.role === 'user')
             .map((message) => ({ role: 'user', parts: [{ text: message.content }] })),
@@ -314,7 +333,9 @@ export async function generateInCloud(
       for (const part of candidate?.content?.parts ?? []) if (part.text && !part.thought) onText(part.text)
       if (candidate?.finishReason === 'MAX_TOKENS') truncated = true
       if (candidate?.finishReason === 'SAFETY') {
-        throw new AiError('Google Gemini a bloqué la réponse (filtre de sécurité). Reformule ou essaie un autre service.')
+        throw new AiError(
+          'Google Gemini a bloqué la réponse (filtre de sécurité). Reformule ou essaie un autre service.',
+        )
       }
     }
     return { truncated }
@@ -327,7 +348,13 @@ export async function generateInCloud(
       method: 'POST',
       signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, stream: true, temperature: GENERATION_TEMPERATURE, max_tokens: MAX_OUTPUT_TOKENS }),
+      body: JSON.stringify({
+        model,
+        messages,
+        stream: true,
+        temperature: GENERATION_TEMPERATURE,
+        max_tokens: MAX_OUTPUT_TOKENS,
+      }),
     },
     provider,
   )

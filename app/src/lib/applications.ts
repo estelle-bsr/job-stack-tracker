@@ -114,7 +114,12 @@ export function createApplication(draft: ApplicationDraft, now = new Date()): Ap
  * @returns The updated application.
  */
 export function updateApplication(application: Application, draft: ApplicationDraft, now = new Date()): Application {
-  const updated: Application = { ...application, ...pickDraftFields(draft), appliedAt: draft.appliedAt || null, status: application.status }
+  const updated: Application = {
+    ...application,
+    ...pickDraftFields(draft),
+    appliedAt: draft.appliedAt || null,
+    status: application.status,
+  }
   // A sending date corrected by hand: the last contact cannot be earlier.
   if (updated.appliedAt && (!updated.lastContactAt || updated.lastContactAt < updated.appliedAt)) {
     updated.lastContactAt = updated.appliedAt
@@ -151,7 +156,12 @@ export function setDescription(application: Application, text: string, now = new
  * @param now - Modification date (defaults to now).
  * @returns The updated application.
  */
-export function setDocument(application: Application, kind: 'letter' | 'cv', text: string, now = new Date()): Application {
+export function setDocument(
+  application: Application,
+  kind: 'letter' | 'cv',
+  text: string,
+  now = new Date(),
+): Application {
   return { ...application, [kind === 'cv' ? 'tailoredCv' : 'coverLetter']: text, updatedAt: now.toISOString() }
 }
 

@@ -77,7 +77,17 @@ export interface Application {
 
 export type ApplicationDraft = Pick<
   Application,
-  'company' | 'position' | 'url' | 'location' | 'contract' | 'source' | 'status' | 'notes' | 'description' | 'appliedAt' | OfferField
+  | 'company'
+  | 'position'
+  | 'url'
+  | 'location'
+  | 'contract'
+  | 'source'
+  | 'status'
+  | 'notes'
+  | 'description'
+  | 'appliedAt'
+  | OfferField
 >
 
 export interface Geo {
@@ -124,4 +134,5 @@ export const statusColor = (status: Status): string =>
  * @param status - Status id.
  * @returns React style object.
  */
-export const statusColorStyle = (status: Status): CSSProperties => ({ '--status-color': statusColor(status) }) as CSSProperties
+export const statusColorStyle = (status: Status): CSSProperties =>
+  ({ '--status-color': statusColor(status) }) as CSSProperties
