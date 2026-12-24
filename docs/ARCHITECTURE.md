@@ -24,7 +24,8 @@ app/
   index.html                Page d'entrée
   vite.config.ts            Build et politique de sécurité du contenu (CSP) de production
   public/
-    logo.svg                Logo (CC0)
+    logo.svg, logo.png      Logo (CC0)
+    social-preview.png      Image d'aperçu des liens
     legal/                  Page « Informations légales » (HTML et CSS autonomes)
   scripts/
     check-docs.mjs          Échoue si une fonction nommée n'a pas de JSDoc (npm run lint:docs)

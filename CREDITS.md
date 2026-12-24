@@ -37,7 +37,7 @@ Seules React, Leaflet et PDF.js sont incluses dans le site publié ; les autres 
 | -------------------------------------------------------------------------------------- | ------------------------- | ---------------------- |
 | [Inter](https://github.com/rsms/inter) — © 2020 The Inter Project Authors              | SIL Open Font License 1.1 | Texte courant          |
 | [Outfit](https://github.com/Outfitio/Outfit-Fonts) — © 2021 The Outfit Project Authors | SIL Open Font License 1.1 | Titres                 |
-| Logo (`app/public/logo.svg`, `extension/icons/`)                                       | CC0 1.0 (domaine public)  | Dessiné pour ce projet |
+| Logo (`app/public/logo.svg`, `app/public/logo.png`, `extension/icons/`)                | CC0 1.0 (domaine public)  | Dessiné pour ce projet |
 
 ## Marques
 

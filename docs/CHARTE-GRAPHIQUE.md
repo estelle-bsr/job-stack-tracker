@@ -73,7 +73,15 @@ Les animations restent discrètes (fondu à l'apparition) et sont **désactivée
 
 ## Logo
 
-Dessin original du projet, placé dans le domaine public (CC0) : trois barres montantes, comme les colonnes d'un Kanban qui progressent, et un éclat or champagne, sur une tuile au dégradé prune → framboise. Fichiers : [`app/public/logo.svg`](../app/public/logo.svg) et les icônes de l'extension dans [`extension/icons`](../extension/icons). Il reste lisible jusqu'à 16 px.
+Dessin original du projet, placé dans le domaine public (CC0) : trois barres montantes, comme les colonnes d'un Kanban qui progressent, et un éclat or champagne, sur une tuile au dégradé prune → framboise. Il reste lisible jusqu'à 16 px.
+
+| Fichier                                                                 | Usage                                                                                        |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`app/public/logo.svg`](../app/public/logo.svg)                         | Original, icône de l'onglet et logo de la barre du haut ; `logo.png` en est tiré             |
+| [`app/public/logo.png`](../app/public/logo.png)                         | Logo en 512 × 512, fond transparent autour de la tuile                                       |
+| [`app/public/apple-touch-icon.png`](../app/public/apple-touch-icon.png) | Icône d'écran d'accueil iOS (180 × 180)                                                      |
+| [`app/public/social-preview.png`](../app/public/social-preview.png)     | Aperçu des liens (1280 × 640) : site en ligne, et dépôt GitHub (à choisir dans ses réglages) |
+| [`extension/icons`](../extension/icons)                                 | Icônes de l'extension Chrome                                                                 |
 
 ## Accessibilité
 

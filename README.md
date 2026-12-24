@@ -1,3 +1,5 @@
+<img src="app/public/logo.png" alt="Logo de Job &amp; Stack Tracker : trois barres montantes et un éclat doré" width="96">
+
 # Job & Stack Tracker
 
 [![Vérifications](https://github.com/estelle-bsr/job-stack-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/estelle-bsr/job-stack-tracker/actions/workflows/ci.yml)
